@@ -75,10 +75,10 @@ class Projects::Apps::DeploymentsControllerTest < ActionDispatch::IntegrationTes
       assert_equal @github_repo.repo, deployment.repo
       assert deployment.sha.present?
 
-      assert_server_action_scheduled(
-        ServerActions::DeployApp,
+      assert_operation_scheduled(
+        Operations::Apps::Deploy,
         server: @server,
-        actionable: deployment,
+        target: deployment,
         payload: {
           dokku_app_id: @app.dokku_id,
           repo: deployment.repo,
@@ -105,10 +105,10 @@ class Projects::Apps::DeploymentsControllerTest < ActionDispatch::IntegrationTes
       assert_equal @github_repo.repo, deployment.repo
       assert_equal sha, deployment.short_sha
 
-      assert_server_action_scheduled(
-        ServerActions::DeployApp,
+      assert_operation_scheduled(
+        Operations::Apps::Deploy,
         server: @server,
-        actionable: deployment,
+        target: deployment,
         payload: {
           dokku_app_id: @app.dokku_id,
           repo: deployment.repo,
@@ -139,7 +139,7 @@ class Projects::Apps::DeploymentsControllerTest < ActionDispatch::IntegrationTes
   describe "#logs" do
     test "renders the deployment log as plain text" do
       deployment = deployments(:success_deployment)
-      action = ServerActions::DeployApp.create!(server: @server, actionable: deployment)
+      action = Operations::Apps::Deploy.create!(server: @server, target: deployment)
       command = Ssh::Command.new("git push dokku main")
       command.start
       command.append_output(:stdout, "-----> Deploying smol-roda\n")

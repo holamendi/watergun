@@ -13,13 +13,13 @@ class Domain::DestroyDomainTest < ActiveSupport::TestCase
     assert @domain.reload.discarded?
   end
 
-  test "schedules DestroyDomain server action" do
+  test "schedules DestroyDomain operation" do
     Domain::DestroyDomain.new(@domain).destroy
 
-    assert_server_action_scheduled(
-      ServerActions::DestroyDomain,
+    assert_operation_scheduled(
+      Operations::Apps::RemoveDomain,
       server: @server,
-      actionable: @domain
+      target: @domain
     )
   end
 end

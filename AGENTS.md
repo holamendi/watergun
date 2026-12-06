@@ -66,22 +66,24 @@ bin/vite dev
 
 `Current` extends `ActiveSupport::CurrentAttributes` with `session`, `user`, `membership`, `account`, `server`, `api_token`, `source`. Setting `user` auto-cascades to `membership`, `account`, and `server`.
 
-### ServerAction Pattern
+### Operations
 
-Server operations are modeled as `ServerAction` subclasses (STI) in `app/models/server_actions/`. Each action:
-- Inherits from `ServerAction` base class
-- Defines a `SLUG` constant for identification
-- Uses `actionable` macro to specify the polymorphic target type
-- Implements a private `run` method containing the operation logic
-- Executes Dokku commands via SSH using `execute!` with command objects
-- Can chain via `preceding_server_action_id` (cancelled if predecessor failed)
+Work done on a server over SSH is split in two:
+- `Operation` (table `operations`): one run, with status, timing, user, logs (`OperationLog`), an optional polymorphic `target`, and `rerun_of` when it re-runs a failed operation. No STI.
+- `Operations::<Group>::<Name>` in `app/models/operations/`: plain `ActiveModel` objects (`Operations::Action`) holding plain values (ids, dokku ids, hostnames), never records. The row stores them as `slug` + encrypted `payload` and rebuilds them with `operation.action`.
+
+The slug is inferred from the class name: `Operations::Apps::AddDomain` ↔ `"apps.add_domain"`. Renaming a class changes its slug and orphans stored rows, so `OperationTest::PINNED_SLUGS` must be updated together with a data migration.
+
+Each action:
+- Builds itself from a record with `self.from(record, **options)` (`Operations::AppScoped`, `ServiceScoped` and `StorageScoped` provide shared attributes, lookups and `from`)
+- Looks records up by id when it needs them (`app`, `domain`, `deployment`…) and updates their status itself
+- Defines `concurrency_key` (scoped app/service actions inherit it); the row prefixes the server
+- Implements a private `run` method, executing Dokku commands with `execute!`
+- May override `on_failure` (connection never opened), `on_logs_persisted`, and `displayed_attributes` (to filter secrets)
 
 ```ruby
-class ServerActions::CreateApp < ServerAction
-  SLUG = "apps.create"
-  actionable App
-
-  store_attribute :payload, :dokku_app_id, :string
+class Operations::Apps::Create < Operations::Action
+  include Operations::AppScoped
 
   private
 
@@ -95,9 +97,9 @@ class ServerActions::CreateApp < ServerAction
 end
 ```
 
-Class-level helpers: `ServerActions::DeployApp.run_now!(server, deployment)` and `.run_later!(server, deployment, depends_on: preceding_action)`.
+Class-level helpers: `Operations::Apps::Deploy.run_now!(server, deployment)`, `.run_later!(server, deployment)`, `.create!(server:, target:)`, `.runs`. `operation.rerun_later!` re-runs a failed operation with the same payload.
 
-`RunServerActionJob` enforces 1 concurrent job per `concurrency_key` (usually the App or Service).
+`RunOperationJob` enforces 1 concurrent job per `concurrency_key` (usually the dokku app or service).
 
 ### Dokku Command Objects
 
@@ -117,7 +119,7 @@ Located in `app/models/<model>/` (e.g., `App::CreateApp`, `Deployment::CreateDep
 ### Background Jobs
 
 Uses Solid Queue backed by the primary PostgreSQL database. Jobs in `app/jobs/`:
-- `RunServerActionJob`: Executes server actions via SSH, handles log persistence
+- `RunOperationJob`: Executes operations via SSH, handles log persistence (`StorageOperationJob` for storage mounts)
 - `FetchContainerMetricsJob`: Runs every 30s, collects docker stats from all servers
 - `StartLogStreamJob`/`StopLogStreamJob`: Real-time log streaming via Turbo
 - `Github::ProcessEventJob`: Processes webhook events, auto-deploys on push
@@ -181,5 +183,5 @@ Prefer vanilla Rails patterns over external dependencies.
 - Test helpers in `test/test_helpers/`:
   - `SessionTestHelper`: `sign_in(user)` / `sign_out`
   - `SshTestHelper`: `mock_ssh_session(host:, user:, port:, private_key:, commands:)`
-  - `ServerActionTestHelper`: `assert_server_action_scheduled(klass, server:, actionable:, payload:)`
+  - `OperationTestHelper`: `assert_operation_scheduled(klass, server:, target:, payload:)`
   - `GithubWebhookTestHelper`: HMAC signature helpers

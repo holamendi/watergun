@@ -1,0 +1,107 @@
+class Operation < ApplicationRecord
+  belongs_to :account, default: -> { server.account }
+  belongs_to :target, polymorphic: true, optional: true
+  belongs_to :server
+  belongs_to :user, default: -> { Current.user }, optional: true
+  belongs_to :rerun_of, class_name: "Operation", optional: true
+
+  has_one :log, class_name: "OperationLog", dependent: :destroy
+  has_many :reruns, class_name: "Operation", foreign_key: :rerun_of_id, inverse_of: :rerun_of, dependent: :nullify
+
+  enum :source, Enum[:web, :api_v1]
+  enum :status, Enum[:queued, :running, :success, :failure, :cancelled, :error], default: :queued
+
+  attribute :source, :string, default: -> { Current.source.presence || "web" }
+
+  encrypts :payload
+
+  validates :action_class, presence: {message: "is unknown for this slug"}, on: :create
+  validate :validate_action, on: :create
+
+  scope :queued_or_running, -> { where(status: %i[queued running]) }
+
+  delegate :persist_logs_interval, :on_failure, :on_logs_persisted, :perform, to: :action
+
+  broadcasts_to ->(operation) { [operation.account, :operations] },
+    partial: "operations/operation",
+    inserts_by: :prepend
+
+  def action_class
+    klass = "Operations::#{slug.to_s.tr(".", "/").camelize}".safe_constantize if slug.present?
+    klass if klass.is_a?(Class) && klass < Operations::Action
+  end
+
+  def action
+    @action ||= begin
+      klass = action_class or raise KeyError, "Unknown operation: #{slug.inspect}"
+      klass.new((payload || {}).slice(*klass.attribute_names)).tap { it.operation = self }
+    end
+  end
+
+  def action=(action)
+    action.operation = self
+    self.slug = action.slug
+    self.payload = action.attributes
+    @action = action
+  end
+
+  def reload(*)
+    @action = nil
+    super
+  end
+
+  def known_action?
+    action_class.present?
+  end
+
+  def displayed_payload
+    known_action? ? action.displayed_attributes : payload
+  end
+
+  def concurrency_key
+    "server/#{server_id}/#{action.concurrency_key}"
+  end
+
+  def run_now
+    RunOperationJob.perform_now(self)
+  end
+
+  def run_later(wait: 0.seconds)
+    action.class.enqueue(self, wait:)
+  end
+
+  def rerunnable?
+    (failure? || error?) && known_action? && action.valid?
+  end
+
+  def rerun_later!
+    unless rerunnable?
+      errors.add(:base, "can't be re-run")
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
+
+    self.class.create!(server:, target:, slug:, payload:, rerun_of: self).tap(&:run_later)
+  end
+
+  def running!(at = Time.current)
+    update!(status: :running, running_at: at)
+  end
+
+  def finished?
+    finished_at.present?
+  end
+
+  def duration
+    return unless finished?
+
+    finished_at - running_at
+  end
+
+  private
+
+  def validate_action
+    return unless known_action?
+
+    action.errors.each { |error| errors.add(:payload, error.full_message) } unless action.valid?
+  end
+end

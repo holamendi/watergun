@@ -36,24 +36,24 @@ class PaginationCompatibilityTest < ActionDispatch::IntegrationTest
   end
 
   test "long pagination retains the seven-slot window" do
-    template = server_actions(:deploy_success).attributes.except("id")
-    ServerAction.insert_all!(201.times.map { template })
+    template = operations(:deploy_success).attributes.except("id")
+    Operation.insert_all!(201.times.map { template })
     sign_in users(:bobby)
-    get server_actions_url
+    get operations_url
     assert_response :success
     assert_select ".join a[href*='page=5']", count: 1
     assert_select ".join a[href*='page=6']", count: 0
   end
 
-  test "server action pagination retains custom buttons and query links" do
-    template = server_actions(:deploy_success).attributes.except("id")
-    ServerAction.insert_all!(26.times.map { template })
+  test "operation pagination retains custom buttons and query links" do
+    template = operations(:deploy_success).attributes.except("id")
+    Operation.insert_all!(26.times.map { template })
     sign_in users(:bobby)
-    get server_actions_url
+    get operations_url
     assert_response :success
     assert_select "a[aria-label='Next page'][href*='page=2']"
     assert_select ".join .btn-active", text: "1"
-    get server_actions_url(page: 2)
+    get operations_url(page: 2)
     assert_response :success
     assert_select "a[aria-label='Previous page'][href*='page=1']"
     assert_select ".join .btn-active", text: "2"

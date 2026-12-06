@@ -5,6 +5,6 @@ class ServiceLink::DestroyServiceLink
 
   def destroy
     @service_link.discard
-    ServerActions::UnlinkService.run_later!(@service_link.server, @service_link)
+    Operations::Services::Unlink.run_later!(@service_link.server, @service_link)
   end
 end

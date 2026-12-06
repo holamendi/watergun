@@ -2,7 +2,7 @@ class App < ApplicationRecord
   include Discard::Model
   include Containerizable
   include LogStreamable
-  include ServerActionable
+  include Operable
 
   has_secure_token :deploy_token, length: 32
 

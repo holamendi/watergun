@@ -65,7 +65,9 @@ Rails.application.routes.draw do
     post :select, on: :member
   end
 
-  resources :server_actions, only: [:index, :show]
+  resources :operations, only: [:index, :show] do
+    resource :rerun, only: :create, controller: "operation_reruns"
+  end
 
   resource :account, controller: "accounts/settings" do
     scope module: :accounts do
