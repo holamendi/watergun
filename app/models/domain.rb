@@ -1,6 +1,6 @@
 class Domain < ApplicationRecord
   include Discard::Model
-  include ServerActionable
+  include Operable
 
   belongs_to :account, default: -> { app.account }
   belongs_to :app, touch: true

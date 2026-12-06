@@ -9,7 +9,7 @@ class App::CreateApp
   attribute :webhook_deploy, :boolean, default: false
 
   attribute :app
-  attribute :create_app_server_action
+  attribute :create_app_operation
 
   validates :project, :repo, :branch, presence: true
   validates :webhook_deploy, inclusion: {in: [true, false]}
@@ -23,7 +23,7 @@ class App::CreateApp
     App.transaction do
       create_app!
       create_github_repo!
-      ServerActions::CreateApp.run_later!(project.server, app)
+      Operations::Apps::Create.run_later!(project.server, app)
     end
 
     true

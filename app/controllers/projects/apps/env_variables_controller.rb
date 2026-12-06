@@ -13,7 +13,7 @@ class Projects::Apps::EnvVariablesController < Projects::Apps::BaseController
     @env_variable = @app.env_variables.new(env_variable_params)
 
     if @env_variable.save
-      ServerActions::UpdateEnv.run_later!(@app.server, @app, set: @env_variable.to_h)
+      Operations::Apps::UpdateEnv.run_later!(@app.server, @app, set: @env_variable.to_h)
 
       render turbo_stream: [
         stream_env_variables,
@@ -30,7 +30,7 @@ class Projects::Apps::EnvVariablesController < Projects::Apps::BaseController
 
   def update
     if @env_variable.update(env_variable_params)
-      ServerActions::UpdateEnv.run_later!(@app.server, @app, set: @env_variable.to_h) if @env_variable.saved_change_to_value?
+      Operations::Apps::UpdateEnv.run_later!(@app.server, @app, set: @env_variable.to_h) if @env_variable.saved_change_to_value?
       render turbo_stream: [
         stream_env_variables,
         close_modal_stream,
@@ -43,7 +43,7 @@ class Projects::Apps::EnvVariablesController < Projects::Apps::BaseController
 
   def destroy
     @env_variable.discard!
-    ServerActions::UpdateEnv.run_later!(@app.server, @app, unset: [@env_variable.name])
+    Operations::Apps::UpdateEnv.run_later!(@app.server, @app, unset: [@env_variable.name])
     render turbo_stream: [
       stream_env_variables,
       stream_toast("Environment variable deleted successfully.")

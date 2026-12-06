@@ -6,8 +6,8 @@ class Account < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :projects, dependent: :destroy
   has_many :servers, dependent: :destroy
-  has_many :server_actions, dependent: :destroy
-  has_many :server_action_logs, dependent: :destroy
+  has_many :operations, dependent: :destroy
+  has_many :operation_logs, dependent: :destroy
   has_many :services, dependent: :destroy
   has_many :users, through: :memberships
 
