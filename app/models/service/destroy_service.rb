@@ -20,6 +20,6 @@ class Service::DestroyService
 
   def destroy_service
     @service.discard
-    ServerActions::DestroyService.run_later!(@service.server, @service)
+    Operations::Services::Destroy.run_later!(@service.server, @service)
   end
 end

@@ -37,20 +37,20 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
       post project_app_storage_mounts_path(@project, @app), params: {storage_mount: {container_path: "/app/preference_#{index}", restart: value}}, as: :turbo_stream
       assert_response :success
       mount = @app.storage_mounts.find_by!(container_path: "/app/preference_#{index}")
-      assert_restart_operation(mount.server_actions.last, preference)
-      mount.server_actions.update_all(status: :success)
+      assert_restart_operation(mount.operations.last, preference)
+      mount.operations.update_all(status: :success)
       mount.update!(status: :active)
       delete project_app_storage_mount_path(@project, @app, mount), params: {storage_mount: {restart: value}}, as: :turbo_stream
       assert_response :success
-      assert_restart_operation(mount.server_actions.last, preference)
+      assert_restart_operation(mount.operations.last, preference)
       [:detached, :error, :detach_failed].each do |status|
-        mount.server_actions.update_all(status: :success)
+        mount.operations.update_all(status: :success)
         mount.update!(status: status)
         patch project_app_storage_mount_path(@project, @app, mount), params: {storage_mount: {restart: value}}, as: :turbo_stream
         assert_response :success
-        action = mount.server_actions.last
+        action = mount.operations.last
         assert_restart_operation(action, preference)
-        assert_equal (status == :detach_failed) ? "ServerActions::UnmountStorage" : "ServerActions::MountStorage", action.type
+        assert_equal (status == :detach_failed) ? Operations::Apps::UnmountStorage.slug : Operations::Apps::MountStorage.slug, action.slug
       end
     end
   end
@@ -67,7 +67,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
     patch project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
     assert_response :success
     assert_not_includes response.body, "app will restart"
-    mount.server_actions.update_all(status: :success)
+    mount.operations.update_all(status: :success)
     mount.active!
     delete project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
     assert_response :success
@@ -76,7 +76,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
   end
 
   describe "#create" do
-    test "creates storage mount and schedules server action" do
+    test "creates storage mount and schedules operation" do
       assert_difference -> { StorageMount.count } do
         post project_app_storage_mounts_path(@project, @app), params: {
           storage_mount: {container_path: "/app/data"}
@@ -88,8 +88,8 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
       assert mount.host_path.present?
       assert_equal "pending", mount.status
 
-      server_action = ServerAction.find_by(type: "ServerActions::MountStorage", actionable: mount)
-      assert server_action
+      operation = Operation.find_by(slug: Operations::Apps::MountStorage.slug, target: mount)
+      assert operation
     end
 
     test "rejects invalid container path" do
@@ -106,7 +106,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
   test "reattaches retained mount with unchanged backing path" do
     mount = @app.storage_mounts.create!(container_path: "/app/retained", status: :detached, chown: "heroku")
     host_path = mount.host_path
-    assert_difference -> { ServerActions::MountStorage.count } do
+    assert_difference -> { Operations::Apps::MountStorage.runs.count } do
       patch project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
     end
     assert_response :success
@@ -116,14 +116,14 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
   end
 
   test "retries failed mount or detach according to retained intent" do
-    {error: ServerActions::MountStorage, detach_failed: ServerActions::UnmountStorage}.each do |status, klass|
+    {error: Operations::Apps::MountStorage, detach_failed: Operations::Apps::UnmountStorage}.each do |status, klass|
       mount = @app.storage_mounts.create!(container_path: "/app/#{status}", status: status)
-      assert_difference -> { klass.count } do
+      assert_difference -> { klass.runs.count } do
         patch project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
       end
       assert_response :success
       assert_equal (status == :error) ? "pending" : "detaching", mount.reload.status
-      assert_no_difference -> { ServerAction.count } do
+      assert_no_difference -> { Operation.count } do
         patch project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
       end
       assert_response :conflict
@@ -134,24 +134,24 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
     mount = @app.storage_mounts.create!(container_path: "/app/configured", status: :configured)
     delete project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
     assert_response :success
-    assert_equal "ServerActions::UnmountStorage", mount.server_actions.last.type
-    mount.server_actions.update_all(status: :success)
+    assert_equal Operations::Apps::UnmountStorage.slug, mount.operations.last.slug
+    mount.operations.update_all(status: :success)
     mount.update!(status: :detach_configured)
     patch project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
     assert_response :success
-    assert_equal "ServerActions::MountStorage", mount.server_actions.last.type
-    mount.server_actions.update_all(status: :success)
+    assert_equal Operations::Apps::MountStorage.slug, mount.operations.last.slug
+    mount.operations.update_all(status: :success)
     mount.update!(status: :configured)
     patch project_app_storage_mount_path(@project, @app, mount), params: {storage_mount: {restart: "1"}}, as: :turbo_stream
     assert_response :success
-    assert_equal "ServerActions::MountStorage", mount.server_actions.last.type
-    assert_equal true, mount.server_actions.last.payload["restart"]
-    mount.server_actions.update_all(status: :success)
+    assert_equal Operations::Apps::MountStorage.slug, mount.operations.last.slug
+    assert_equal true, mount.operations.last.payload["restart"]
+    mount.operations.update_all(status: :success)
     mount.update!(status: :detach_configured)
     delete project_app_storage_mount_path(@project, @app, mount), params: {storage_mount: {restart: "1"}}, as: :turbo_stream
     assert_response :success
-    assert_equal "ServerActions::UnmountStorage", mount.server_actions.last.type
-    assert_equal true, mount.server_actions.last.payload["restart"]
+    assert_equal Operations::Apps::UnmountStorage.slug, mount.operations.last.slug
+    assert_equal true, mount.operations.last.payload["restart"]
   end
 
   test "accepts Dockerfile ownership preset but ignores submitted host paths" do
@@ -233,7 +233,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
     assert_response :success
     assert_select "turbo-stream[action='close_dialog'][target='#{dom_id(mount, :resume_modal)}']"
     assert_operator response.body.index('action="close_dialog"'), :<, response.body.index('target="storage_mounts"')
-    mount.server_actions.update_all(status: :success)
+    mount.operations.update_all(status: :success)
     mount.update!(status: :active)
     delete project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
     assert_response :success
@@ -251,7 +251,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
     other_app = other_project.apps.create!(name: "Other app")
     other_mount = other_app.storage_mounts.create!(container_path: "/app/tenant", status: :detach_configured)
     sibling_mount = apps(:smol_roda).storage_mounts.create!(container_path: "/app/sibling", status: :configured)
-    assert_no_difference -> { ServerAction.count } do
+    assert_no_difference -> { Operation.count } do
       patch project_app_storage_mount_path(@project, @app, other_mount), as: :turbo_stream
       assert_response :not_found
       delete project_app_storage_mount_path(@project, @app, sibling_mount), as: :turbo_stream
@@ -266,7 +266,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
   end
 
   test "create rolls back retained record when operation cannot be queued" do
-    ServerActions::MountStorage.stubs(:run_later!).raises(RuntimeError, "queue unavailable")
+    Operations::Apps::MountStorage.stubs(:run_later!).raises(RuntimeError, "queue unavailable")
     assert_no_difference -> { StorageMount.count } do
       assert_raises(RuntimeError) do
         post project_app_storage_mounts_path(@project, @app), params: {storage_mount: {container_path: "/app/queue_failure"}}, as: :turbo_stream
@@ -276,10 +276,9 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
 
   private def assert_restart_operation(action, preference)
     assert_equal preference, action.payload["restart"]
-    attaching = action.is_a?(ServerActions::MountStorage)
-    session = storage_phase_session(action.actionable, attached: !attaching)
-    action.ssh_session = session
-    action.run
+    attaching = action.action.is_a?(Operations::Apps::MountStorage)
+    session = storage_phase_session(action.target, attached: !attaching)
+    action.perform(session)
     assert_equal preference ? 1 : 0, session.commands.count { |tokens| tokens.include?("ps:restart") }
     assert_equal 4, session.commands.count { |tokens| tokens.include?("storage-app-mounts") }
     expected_status = if attaching
@@ -287,7 +286,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
     else
       preference ? "detached" : "detach_configured"
     end
-    assert_equal expected_status, action.actionable.reload.status
+    assert_equal expected_status, action.target.reload.status
   end
 
   describe "#destroy" do
@@ -300,10 +299,10 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
       assert_not mount.reload.discarded?
       assert_equal "detaching", mount.status
 
-      server_action = ServerAction.find_by(type: "ServerActions::UnmountStorage", actionable: mount)
-      assert server_action
+      operation = Operation.find_by(slug: Operations::Apps::UnmountStorage.slug, target: mount)
+      assert operation
       assert_includes response.body, "Detach queued"
-      assert_no_difference -> { ServerAction.count } do
+      assert_no_difference -> { Operation.count } do
         delete project_app_storage_mount_path(@project, @app, mount), as: :turbo_stream
       end
       assert_response :conflict

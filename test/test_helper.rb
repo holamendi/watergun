@@ -23,7 +23,7 @@ module ActiveSupport
     fixtures :all
 
     include SessionTestHelper
-    include ServerActionTestHelper
+    include OperationTestHelper
     include GithubWebhookTestHelper
 
     def json_response

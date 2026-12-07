@@ -5,6 +5,6 @@ class App::DestroyApp
 
   def destroy
     @app.discard
-    ServerActions::DestroyApp.run_later!(@app.server, @app)
+    Operations::Apps::Destroy.run_later!(@app.server, @app)
   end
 end

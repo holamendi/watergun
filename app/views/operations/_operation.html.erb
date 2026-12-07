@@ -1,0 +1,42 @@
+<%= link_to operation_path(operation),
+    id: dom_id(operation),
+    class: "activity-item" do %>
+  <% icon_type = if operation.slug.to_s.include?("deploy")
+                   "deploy"
+                 elsif operation.slug.to_s.include?("config") || operation.slug.to_s.include?("domain") || operation.slug.to_s.include?("letsencrypt")
+                   "config"
+                 elsif operation.slug.to_s.include?("service")
+                   "service"
+                 elsif operation.status.to_s == "error" || operation.status.to_s == "failed"
+                   "error"
+                 else
+                   "deploy"
+                 end %>
+  <div class="activity-icon <%= icon_type %>"></div>
+  <div class="activity-body">
+    <div class="activity-title"><%= operation.slug %></div>
+    <div class="activity-slug">
+      <% if operation.target_type.present? %>
+        <%= operation.target_type.underscore.split("/").last %>:<%= operation.target_id %>
+      <% else %>
+        destroyed
+      <% end %>
+    </div>
+  </div>
+  <div class="activity-time">
+    <%= status_badge(operation.status) %>
+    <% if operation.finished? %>
+      <span class="ml-2"><%= time_ago_in_words(operation.finished_at) %> ago</span>
+    <% elsif operation.running? %>
+      <span class="ml-2 inline-flex items-center gap-1">
+        <svg class="animate-spin h-3 w-3 text-warning" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Running
+      </span>
+    <% elsif operation.queued? %>
+      <span class="ml-2">Queued</span>
+    <% end %>
+  </div>
+<% end %>

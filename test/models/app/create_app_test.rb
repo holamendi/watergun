@@ -34,10 +34,10 @@ class App::CreateAppTest < ActiveSupport::TestCase
       assert_equal true, github_repo.webhook_deploy
       assert_equal false, github_repo.private
 
-      assert_server_action_scheduled(
-        ServerActions::CreateApp,
+      assert_operation_scheduled(
+        Operations::Apps::Create,
         server: @server,
-        actionable: app,
+        target: app,
         payload: {
           dokku_app_id: "test-app"
         }

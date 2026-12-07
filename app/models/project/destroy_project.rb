@@ -5,6 +5,6 @@ class Project::DestroyProject
 
   def destroy
     @project.discard
-    ServerActions::DestroyProject.run_later!(@project.server, @project)
+    Operations::Projects::Destroy.run_later!(@project.server, @project)
   end
 end

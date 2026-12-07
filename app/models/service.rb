@@ -1,5 +1,5 @@
 class Service < ApplicationRecord
-  include ServerActionable
+  include Operable
   include LogStreamable
   include Discard::Model
   include Containerizable
