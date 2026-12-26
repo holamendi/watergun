@@ -59,6 +59,10 @@ def boot_rails!
   require File.expand_path("../config/environment", __dir__)
 end
 
+def host_cpu_type
+  RbConfig::CONFIG["host_cpu"].match?(/arm|aarch/) ? :arm64 : :x86
+end
+
 def ensure_server
   puts "Ensuring local server exists in Watergun dev database..."
   boot_rails!
@@ -68,7 +72,7 @@ def ensure_server
 
   server = account.servers.find_by(public_ip: "127.0.0.1")
   if server.nil?
-    server = account.servers.create!(name: "local-dokku", public_ip: "127.0.0.1", ssh_port: SSH_PORT, cpu_type: :arm64, status: :active)
+    server = account.servers.create!(name: "local-dokku", public_ip: "127.0.0.1", ssh_port: SSH_PORT, cpu_type: host_cpu_type, status: :active)
     puts "Created local server (127.0.0.1:#{SSH_PORT})"
   else
     puts "Local server already exists (127.0.0.1:#{SSH_PORT})"

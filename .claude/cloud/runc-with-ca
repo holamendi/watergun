@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""runc wrapper: makes every container trust this cloud machine's certificates.
+
+Outbound HTTPS from a cloud session is re-signed by the cloud's gateway. The
+machine trusts it, containers don't, so `npm ci` in a Dockerfile or a buildpack
+download fails. start.sh puts this first on dockerd's PATH as `runc`; it adds a
+read-only mount of the machine's CA bundle (plus the usual variables pointing
+at it) to each container and image-build step, then runs the real runc.
+Images are not modified: the bundle is mounted under /dev, a tmpfs.
+"""
+import json
+import os
+import sys
+
+REAL = "/usr/bin/runc"
+BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
+TARGET = "/dev/watergun-ca.crt"
+VARIABLES = ["SSL_CERT_FILE", "CURL_CA_BUNDLE", "GIT_SSL_CAINFO", "NODE_EXTRA_CA_CERTS",
+             "REQUESTS_CA_BUNDLE", "PIP_CERT", "BUNDLE_SSL_CA_CERT", "AWS_CA_BUNDLE"]
+
+
+def bundle_dir(args):
+    for i, arg in enumerate(args):
+        if arg in ("--bundle", "-b") and i + 1 < len(args):
+            return args[i + 1]
+        if arg.startswith("--bundle="):
+            return arg.split("=", 1)[1]
+    return os.getcwd()
+
+
+def patch(directory):
+    path = os.path.join(directory, "config.json")
+    with open(path) as f:
+        spec = json.load(f)
+    mounts = spec.setdefault("mounts", [])
+    if any(m["destination"] == TARGET for m in mounts):
+        return
+    options = ["rbind", "ro", "rprivate"]
+    if any(m["destination"] == "/dev" for m in mounts):
+        mounts.append({"destination": TARGET, "type": "bind", "source": BUNDLE, "options": options})
+        env = spec["process"].setdefault("env", [])
+        present = {e.split("=", 1)[0] for e in env}
+        env.extend(f"{name}={TARGET}" for name in VARIABLES if name not in present)
+    root = os.path.join(directory, spec["root"]["path"])
+    system = os.path.join(root, BUNDLE.lstrip("/"))
+    if os.path.isfile(system) and not os.path.islink(system):
+        mounts.append({"destination": BUNDLE, "type": "bind", "source": BUNDLE, "options": options})
+    with open(path, "w") as f:
+        json.dump(spec, f)
+
+
+args = sys.argv[1:]
+if "create" in args or "run" in args:
+    try:
+        patch(bundle_dir(args))
+    except Exception as error:  # a container without the CA beats no container
+        print(f"runc-with-ca: {error}", file=sys.stderr)
+os.execv(REAL, [REAL, *args])
