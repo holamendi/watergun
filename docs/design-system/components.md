@@ -1,56 +1,128 @@
 # Components
 
-This reference defines the approved UI helper and partial API for Rails ERB.
+Every helper, with its signature. See them all at `/design-system` in development.
 
-## Helper APIs
-
-All helpers live in `app/helpers/ui_helper.rb`.
+## Buttons and links
 
 ### `button`
 
 ```ruby
-button(text = nil, href: nil, variant: :primary, size: :md, type: :button,
-  class: nil, data: {}, method: nil, disabled: false, turbo_submits_with: nil,
-  **options, &block)
+button(text = nil, href: nil, variant: :primary, size: :md, icon: nil, type: :button,
+  class: nil, data: {}, method: nil, disabled: false, turbo_submits_with: nil, **options, &block)
 ```
 
-- Variants: `:primary`, `:secondary`, `:ghost`, `:danger`
-- Sizes: `:xs`, `:sm`, `:md`
-- Use `href:` for links and omit it for button elements.
-- Use `method:` for non-GET link actions.
-
-Example:
+- `href:` makes it a link; `method:` sends that link with another verb.
+- Variants: `:primary` for the one main action of a page or form, `:secondary`, `:ghost` inside rows and headers, `:danger` for anything that deletes.
+- Sizes: `:md` and `:sm`.
 
 ```erb
-<%= button "Save" %>
-<%= button "Delete", href: project_path(@project), method: :delete, variant: :danger, size: :sm %>
+<%= button "New app", href: new_app_path, icon: :plus %>
+<%= button "Delete app", href: path, method: :delete, variant: :danger, data: {turbo_confirm: "Delete shop? This cannot be undone."} %>
 ```
 
 ### `submit_button`
 
 ```ruby
-submit_button(text, variant: :primary, size: :sm, **options)
+submit_button(text, variant: :primary, size: :md, **options)
 ```
 
-- Delegates to `button`.
-- Includes Turbo submit loading content by default.
+Submits its form, and shows a spinner beside the text until the response arrives.
 
 ### `icon_button`
 
 ```ruby
-icon_button(label:, href: nil, icon: nil, variant: :ghost, size: :sm,
-  type: :button, class: nil, data: {}, **options, &block)
+icon_button(label:, icon: nil, variant: :ghost, class: nil, data: {}, aria: {}, **options, &block)
 ```
 
-- Icon-only button, required `label:` for accessibility.
+`label:` is required and is what a screen reader says. `icon:` takes a name from `IconHelper::ICON_PATHS`.
+
+### `back_link`
+
+```ruby
+back_link(text, path, class: nil, data: {}, **options)
+```
+
+To the list a detail page belongs to: "All deploys".
+
+## Icons
+
+### `icon`
+
+```ruby
+icon(name, size: 16, label: nil, class: nil)
+```
+
+Hidden from screen readers unless it has a `label:`. An unknown name raises. New icons are drawn on a 16-unit grid with a 1.4 stroke.
+
+### `logo`
+
+```ruby
+logo(size: 30)
+```
+
+## Status
+
+Every status in the app maps to one of four kinds: `ok`, `busy`, `failed` and `idle`. Add a new status to `StatusHelper::STATUS_KINDS`, not to a view.
+
+### `status_icon`
+
+```ruby
+status_icon(status, size: 18, label: status.to_s.humanize)
+```
+
+The default way to show a state. Each kind has its own shape, so it reads without colour. Pass `label: nil` when the text beside it says the same.
+
+### `status_badge`
+
+```ruby
+status_badge(status, label: status.to_s.titleize)
+```
+
+For a state that needs its word, such as a variable that is syncing. Leave it out when all is well.
+
+### `status_kind`
+
+Returns the kind for a status, for choosing between markup.
+
+### `badge`
+
+```ruby
+badge(text, color: :neutral)
+```
+
+A label that is not one of the known statuses. Colours: `:neutral`, `:blue`, `:green`, `:yellow`, `:red`.
+
+### `spinner`
+
+```ruby
+spinner(size: 16)
+```
+
+## Page structure
 
 ### `page_header`
 
 ```ruby
-page_header(title:, subtitle: nil, actions: nil, &block)
+page_header(title:, subtitle: nil, leading: nil, actions: nil, &block)
 ```
 
-- Standard page header shell for title/subtitle/actions.
+The only `h1` on the page. `subtitle:` says what it belongs to, `leading:` takes a status icon, and the block holds the actions.
+
+### `section_header`
+
+```ruby
+section_header(title, count: nil, subtitle: nil, ruled: false, &block)
+```
+
+An `h2` over a list or form. `ruled: true` draws the line that opens a list of rows.
+
+### `notice`
+
+```ruby
+notice(title:, status: :failed, meta: nil, body: nil, &block)
+```
+
+Something needs attention. Say what happened, why, and what still works. Put the next step in the block.
 
 ### `empty_state`
 
@@ -58,7 +130,7 @@ page_header(title:, subtitle: nil, actions: nil, &block)
 empty_state(title:, body: nil, icon: nil, actions: nil, &block)
 ```
 
-- Standardized empty-state card.
+Name what is missing and give the action that fills it.
 
 ### `danger_zone`
 
@@ -66,15 +138,87 @@ empty_state(title:, body: nil, icon: nil, actions: nil, &block)
 danger_zone(title:, description:, actions: nil, &block)
 ```
 
-- Standardized destructive action container.
+The last section of a settings page. Say what is deleted, and confirm with `turbo_confirm`.
 
-### `back_link`
+### `fact_list`
 
 ```ruby
-back_link(text, path, **options)
+fact_list("Commit" => sha, "Author" => author)
 ```
 
-- Canonical compact back link.
+Labels with values. Pairs without a value are left out.
+
+### `copy_field`
+
+```ruby
+copy_field(label:, value:)
+```
+
+A value to paste elsewhere. The result is announced, also when the browser refuses.
+
+## Navigation
+
+### `tab_nav`
+
+```ruby
+tab_nav([[text, path, current, {link_options}]], label:)
+```
+
+The tabs under a page header.
+
+### `side_nav`
+
+```ruby
+side_nav([[text, path, current]], label:)
+```
+
+The sections of settings. It becomes a scrolling row on narrow panels.
+
+### `nav_item`
+
+```ruby
+nav_item(text, path, icon:, current: false, trailing: nil)
+```
+
+A line in the sidebar.
+
+### `tab_bar_item`
+
+```ruby
+tab_bar_item(text, path, icon:, current: false)
+```
+
+A tab at the bottom of the screen on phones.
+
+### `navigation_projects`
+
+The current server's projects with their apps and services, loaded once per request.
+
+## Forms
+
+### `form_field`
+
+```ruby
+form_field(form, attribute, label:, hint: nil, &block)
+```
+
+A label, a control, its hint and its errors. The block receives the attributes that connect them, so pass them on:
+
+```erb
+<%= form_field(form, :name, label: "App name") do |field| %>
+  <%= form.text_field :name, class: "input", **field %>
+<% end %>
+```
+
+Use `input` for text fields and selects, and add `input-mono` for values that are code. Error messages start with the label, so write validations as "does not exist".
+
+### `check_field`
+
+```ruby
+check_field(form, attribute, label:, hint: nil)
+```
+
+## Dialogs and menus
 
 ### `modal`
 
@@ -82,21 +226,7 @@ back_link(text, path, **options)
 modal(id:, title:, frame: nil, &block)
 ```
 
-- Renders a native `<dialog>` modal with title, close button, and content.
-- **Inline mode** (default): Content is rendered on the page inside the dialog.
-- **Lazy mode** (`frame:`): Wraps content in a `<turbo-frame>` that auto-opens the dialog when the frame navigates.
-
-```erb
-<%# Inline modal %>
-<%= modal(id: dom_id(@app, :domain_modal), title: "Add Domain") do %>
-  <%= render "form", domain: @app.domains.new %>
-<% end %>
-
-<%# Lazy modal (loaded via turbo frame) %>
-<%= modal(id: "env_var_modal", title: "Add Variable", frame: "env_variable_form") do %>
-  <%= render "form", env_variable: @app.env_variables.new %>
-<% end %>
-```
+A native `<dialog>`. With `frame:` it holds a Turbo frame, and opens when that frame loads.
 
 ### `modal_frame`
 
@@ -104,122 +234,69 @@ modal(id:, title:, frame: nil, &block)
 modal_frame(frame_id, title:, &block)
 ```
 
-- Used in `new`/`edit` views that load into a lazy modal's turbo frame.
-- Wraps content in a `<turbo-frame>` with the modal header (title + close button).
-
-```erb
-<%# app/views/things/new.html.erb %>
-<%= modal_frame "thing_form", title: "Add Thing" do %>
-  <%= render "form", thing: @thing %>
-<% end %>
-```
+What a `new` or `edit` page renders to fill that frame.
 
 ### `modal_trigger`
 
 ```ruby
-modal_trigger(text = nil, modal_id:, variant: :primary, size: :sm, **options, &block)
+modal_trigger(text = nil, modal_id:, data: {}, **options, &block)
 ```
 
-- Canonical modal trigger using Stimulus (`dialog-trigger`).
+A button that opens a dialog already on the page. It takes the options of `button`.
 
-## Shared UI Partials
+### `modal_footer`
 
-- `app/views/shared/ui/_page_header.html.erb`
-- `app/views/shared/ui/_empty_state.html.erb`
-- `app/views/shared/ui/_danger_zone.html.erb`
-
-## Shared Controls
-
-- `app/views/shared/_modal.html.erb`
-- `app/views/shared/_modal_frame.html.erb`
-- `app/views/shared/_pagination.html.erb`
-- `app/views/shared/_toast.html.erb`
-
-These controls should use semantic UI helpers (`button` / `icon_button`) instead of raw ad hoc bundles.
-
-## Accessibility Defaults
-
-- All icon-only actions must use `icon_button(label: ...)`.
-- All raw `<button>` tags must include explicit `type`.
-- Toasts must keep dismiss controls keyboard accessible.
-- Back links and modal triggers should remain semantically links/buttons (not non-interactive elements with click handlers).
-
-## Configuration controls
-
-Settings use `config_action(text, variant: :primary, icon: nil, label: nil,
-type: :button, **options)` rather than repeating button classes. Pass
-`type: :submit` for saves; links preserve `href`, Turbo method/confirmation
-and lazy-frame data. `config_modal_trigger(text, modal_id:)` opens inline
-dialogs. `config_close_button` retains native `form method="dialog"` closure.
-`config_modal_footer(submit:, variant: :primary)` renders an explicit Cancel
-button (`dialog#close`) and scoped submit aligned at the end of the form.
-
-Desktop configuration controls are explicitly 32px high; icon buttons are
-32px square with 16px SVGs, independent of glyph metrics. On mobile (≤640px),
-primary Save/Add controls are 44px high. Secondary, danger and icon controls
-remain visibly 32px high, with 6px reserved margin and a pointer-active
-pseudo-element extending 6px on every side: **44px hit area, 32px visible
-footprint**. No text/icon scaling or enlarged filled Cancel. Do not remove
-these margins or place overlapping controls in the reserved hit area.
-Menu items and restart-option labels use actual 44px row targets on mobile.
-
-`row_actions(id:, label:) { ... }` shares a native button trigger, unique
-`aria-controls`, `aria-haspopup="menu"`, and live `aria-expanded`. Its block
-contains buttons/links with `role="menuitem"` and `tabindex: -1`. A manual
-native popover places menus in the top layer (not clipped by rows/cards).
-The Stimulus controller handles Enter/Space, arrows, Home/End, Escape,
-Tab, outside click, resize/scroll, disconnect and Turbo before-cache.
-Opening focuses the first/last visible item; Escape and action selection
-restore trigger focus (a subsequently opened native dialog owns focus).
-Do not add unsupported Domain/Mount edit routes. Destructive links retain
-Turbo confirmations; storage detach requires its existing action dialog.
-
-Variable reveal/hide stays scoped to one row. Copy announces success only
-when clipboard writing resolves and announces failure when unavailable or
-denied. Existing lazy Turbo add/edit forms and successful close/replace
-responses remain unchanged. General settings retain three independent
-forms/saves, never a global Save or invented unsaved state.
-Service Settings use the same `config-settings-form`, section rhythm and
-name-only Save. The rendered form ID is exactly `service_form`, matching the
-existing controller's Turbo replacement target on both success and validation
-failure; no parameter scope or backend behavior is widened. Connection Copy
-uses the same square control and honest live status. Confirmed Delete remains
-compact. Service tabs wrap on mobile with type/version metadata on a separate
-row, preserving visibility of the active Settings tab.
-
-### Rendered verification
-
-Rails helper/integration tests: `PARALLEL_WORKERS=1
-POSTGRES_TEST_DB=<isolated_test_database> mise exec -- bin/rails test`.
-Clipboard controller regression: `mise exec -- node --test
- test/javascript/clipboard_controller_test.mjs`.
-
-The standalone Playwright system harness requires a real Rails test server,
-nonsecret seeded rows and an isolated signed test-session JSON (`cookie`,
-`base`, the project's app URL). Never use a production session/database.
-Install Python Playwright in a scratch venv, then run:
-
-```sh
-python test/system/settings_browser_test.py \
-  --state /scratch/browser-state.json --output /scratch/screenshots \
-  --origin http://127.0.0.1:3138 --chromium /path/to/chrome \
-  --service-settings-path '/projects/<project_id>/services/<service_id>/edit'
+```ruby
+modal_footer(submit:, variant: :primary)
 ```
 
-The service path is optional. To exercise it, seed a service belonging to the
-signed-in fixture's project/server with the nonsecret DSN
-`postgresql://ui.example.test/example_database`; retain at least two fixture
-servers to test the breadcrumb/server-selector boundary. The harness checks
-service name-only Save, invalid and successful Turbo form replacement, Copy
-success/denial, and cancellation of Delete (never actual deletion). It also
-measures active-tab visibility and metadata/breadcrumb nonoverlap at all three
-viewports. Signed session JSON must stay private and outside the repository;
-remove it after QA. Only nonsecret rendered captures belong in the gallery.
+Cancel and submit, inside the form.
 
-It verifies 1280/390/320px geometry, true expanded pointer hits, nonoverlap,
-keyboard/focus/outside-click behavior, native modal Cancel, independent
-General saves and overflow, and captures the rendered Rails screens.
-After CSS-only edits force a test build with `RAILS_ENV=test bin/vite build
---mode test --force`: Vite's default watched paths may otherwise skip the
-external application stylesheet. Restart test Rails after Ruby/template
-edits because test-environment reloading is disabled.
+### `row_actions`
+
+```ruby
+row_actions(id:, label:, trigger: nil, &block)
+```
+
+The menu at the end of a row. It works with arrow keys, Home, End and Escape, and closes on scroll, on an outside click and before Turbo caches the page. Put it inside the element Turbo replaces, together with any dialog it opens.
+
+### `menu_item`
+
+```ruby
+menu_item(text, href: nil, danger: false, **options)
+```
+
+## Numbers
+
+### `meter`
+
+```ruby
+meter(label:, percent:, detail: nil)
+```
+
+A percentage with a bar. `detail:` is the amount behind it.
+
+### `sparkline`
+
+```ruby
+sparkline(values, label:, max: 100)
+```
+
+A trend beside a name. All rows share one scale, so a quiet app draws a flat line.
+
+### `bytes_of`
+
+`bytes_of(used, total)` gives "9.9 of 16 GB", or nothing when either is unknown.
+
+### `short_time_ago`
+
+`short_time_ago(time)` gives "3 h ago" in a `<time>` with the full date as its title.
+
+### `short_duration`
+
+`short_duration(seconds)` gives "1 min 48 s".
+
+## Shared partials
+
+- `shared/_toast`: a short confirmation. Models and controllers send it; it leaves by itself.
+- `shared/_pagination`: page links, shown when there is more than one page.

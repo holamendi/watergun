@@ -1,87 +1,74 @@
 # Patterns
 
-This document defines canonical page-level UI patterns.
+How the components make a screen.
 
-## Allowed vs Forbidden
-
-Allowed:
-- Layout utilities for composition (`flex`, `grid`, `gap`, responsive wrappers)
-- Semantic helper calls for repeated controls
-- Shared partials for repeated shells (header, empty state, danger zone)
-
-Forbidden:
-- Inline `style=""` for static values
-- Inline `onclick` handlers in ERB
-- New hardcoded gradient/destructive button bundles in templates
-- Copy-pasted empty-state/list/danger-zone markup across screens
-
-## Canonical Patterns
-
-### Page header
-
-Use `page_header` for title/subtitle/action composition.
-
-### Empty state
-
-Use `empty_state` with action slot when the user can recover.
-
-### List shell
-
-Use one of these shells consistently:
-- `resource-list` for row links
-- `card bg-elevated divide-y divide-border` for row collections
-
-### Deployment rows
-
-Use `projects/apps/deployments/_deployment.html.erb` as the canonical deployment row partial.
-
-### Settings sections
-
-Use settings layout + `page_header` + content card(s) + semantic actions.
-
-- Configuration Add/Save controls use `config_action` or `config_modal_trigger`.
-- Place `config_modal_footer` inside each Domain/Variable/Storage form; Cancel
-  closes the containing native dialog, never submits the form.
-- Place `row_actions` inside the replaceable row root. Menu items are native
-  buttons/links for existing routes only. Keep action dialogs in that same root
-  when broadcasts replace the row; never portal row dialogs outside it.
-- Keep General App Name, Repository and Builder forms independent, with a
-  `config-form-footer` at the end of each form. Do not add a global Save.
-- Service Settings retain a name-only form and `config-form-footer`; use the
-  exact `service_form` ID required by the existing Turbo replacement response.
-  Connection Copy is independently scoped, and Delete retains confirmation.
-  Use the shared `settings-section` spacing rather than a separate layout.
-- Mobile compact controls reserve their expanded hit areas in normal layout.
-  Do not remove margins, overlap targets, or scale text/SVGs.
-- See `components.md` for exact geometry, keyboard and Turbo contracts.
-
-### Danger zone
-
-Use `danger_zone` and `button variant: :danger`.
-
-### Modal trigger
-
-Use `modal_trigger` (Stimulus-backed) instead of inline `onclick`.
-
-### Log panel
-
-Use semantic tokens:
-- `.log-panel`
-- `.log-panel-content`
-- `.log-panel-content-relaxed`
-
-## Examples
-
-Preferred:
+## Page
 
 ```erb
-<%= page_header(title: "Domains", subtitle: "2 configured") do %>
-  <%= modal_trigger "+ Add Domain", modal_id: dom_id(@app, :domain_modal) %>
-<% end %>
+<%= page_header(title: "Services") %>
+<div class="page-body">
+  …
+</div>
 ```
 
-Not allowed:
+App screens start with `projects/apps/masthead`, service screens with `projects/services/masthead`. They hold the header, the tabs and the live updates.
+
+## List
+
+Rows sit in a section with a ruled header. The whole row is one link when it leads somewhere.
 
 ```erb
-<button onclick="domain_modal.showModal()" class="btn btn-primary btn-sm">+ Add Domain</button>
+<section>
+  <%= section_header("Services", count: @services.size, ruled: true) %>
+  <% @services.each do |service| %>
+    <%= link_to path, class: "row" do %>
+      <%= status_icon(service.status) %>
+      <span class="row-main">
+        <span class="row-title"><%= service.name %></span>
+        <span class="row-detail"><%= service.type_name %></span>
+      </span>
+      <span class="row-time">…</span>
+    <% end %>
+  <% end %>
+</section>
 ```
+
+`row-project`, `row-figure` and `row-time` are fixed columns, so rows line up. The less important ones leave as the panel narrows. Use `row-compact` for a single line of text.
+
+## Health
+
+`App#health` answers whether an app is `:running`, `:deploying`, `:failed` or `:not_deployed`. A failed deploy leaves the last version running, so `status` alone would call it active. Show health in lists, and keep `status` for logic.
+
+Load lists of apps through `App::Overview` or `App.preload_latest_deployments`. Otherwise each row runs its own query.
+
+## Settings
+
+- App settings show one section at a time, inside `projects/apps/settings/layout`.
+- Each form saves on its own. There is no page-wide save.
+- Lists that can grow, such as variables and domains, have one "Add" button that opens a dialog.
+- `danger_zone` comes last.
+
+## Dialog
+
+Use a dialog for a form with a few fields that adds one thing, and a page for anything longer.
+
+- Content known up front: `modal` and `modal_trigger`.
+- Content from the server: `modal` with `frame:`, and a page that renders `modal_frame`. A link with `data-turbo-frame` opens it. The page must also work when opened directly.
+
+## Live updates
+
+- One element changed: broadcast a replace of its partial. Keep its `id` inside the partial, or the next update has nothing to replace.
+- A list whose order can change: broadcast a refresh and let the page morph, as home and the project page do.
+
+A morph keeps open dialogs, open menus and toasts.
+
+## Deleting
+
+A red-text button in `danger_zone`, or `menu_item` with `danger: true`. Always `turbo_confirm`, naming the thing: "Delete shop? This cannot be undone."
+
+## Words
+
+- Buttons say what happens: "Create app", not "Submit".
+- The same action keeps its name in the button, the dialog title and the toast.
+- An error says what is wrong and how to fix it.
+- Deploy is the word for a deployment in the interface.

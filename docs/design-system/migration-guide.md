@@ -1,40 +1,35 @@
-# Migration Guide
+# Changing the interface
 
-Use this process for any UI migration or new UI feature.
+## Adding a component
 
-## Migration Steps
+Add one when the same thing appears a second time.
 
-1. Identify repeated controls in target templates.
-2. Replace repeated control markup with `UiHelper` primitives.
-3. Replace repeated page shells with shared partials/patterns.
-4. Remove inline `style` / `onclick` and ad hoc button bundles.
-5. Add/update helper and integration assertions.
-6. Run:
-   - `script/check-ui-consistency`
-   - relevant tests with `mise exec -- bin/rails test ...`
+1. Put the helper in the module it belongs to, and its markup in `app/views/shared/ui/` when it is more than a tag or two.
+2. Style it in `application.css` with tokens.
+3. Show it at `/design-system` in every state, including disabled, error and long text.
+4. Describe it in [components.md](components.md). A test fails while a public helper is missing there.
+5. Test what it promises: labels, states, the attributes a screen reader needs.
 
-## PR Acceptance Criteria
+## Checklist for a UI change
 
-- No new inline `style=""` in ERB.
-- No inline `onclick=` in ERB.
-- No new raw `<button>` without explicit `type`.
-- New repeated controls implemented via helpers/partials.
-- Tests updated for key UI behaviors.
+- [ ] Built from existing components, or adds one as above
+- [ ] Looks right in light and dark, on a desktop and at 390px wide
+- [ ] Works with the keyboard, and focus is visible
+- [ ] Empty, loading, failed and very long content are handled
+- [ ] `script/check-ui-consistency` passes
+- [ ] `mise exec -- bin/rails test` passes
 
-## Adding a New UI Pattern
+## Checking in a real browser
 
-1. Confirm the pattern appears at least twice or is expected to repeat.
-2. Add helper API in `UiHelper` and/or shared partial under `app/views/shared/ui/`.
-3. Document signature and usage in `docs/design-system/components.md`.
-4. Document placement rules in `docs/design-system/patterns.md`.
-5. Add tests for helper output and at least one integration assertion.
+`test/system/settings_browser_test.py` drives the settings screens at three widths: control sizes, menus, dialogs, copy, saving and confirmations. It needs a test server with sample rows and a signed test session, never a production one.
 
-## Agent Checklist (UI PR)
+```sh
+python test/system/settings_browser_test.py \
+  --state /scratch/browser-state.json --output /scratch/screenshots \
+  --origin http://127.0.0.1:3138 --chromium /path/to/chrome \
+  --service-settings-path '/projects/<project_id>/services/<service_id>/edit'
+```
 
-- Read `docs/design-system/README.md`.
-- Use `button`/`icon_button` for actions.
-- Use `page_header` and `empty_state` where applicable.
-- Prefer `modal_trigger` for dialog opens.
-- Ensure destructive actions use `danger_zone` + danger variant button.
-- Run `script/check-ui-consistency`.
-- Run relevant tests with `mise exec`.
+The state file holds `cookie` (the signed `session_token`) and `base` (the app's path). The app needs variables `UI_EXAMPLE` = `example-only` and `SECOND_EXAMPLE` = `second-example`, a domain and a storage mount. The service needs the connection string `postgresql://ui.example.test/example_database`. Keep the state file out of the repository and delete it afterwards.
+
+After changing only CSS, rebuild the test assets with `RAILS_ENV=test bin/vite build --mode test --force`.

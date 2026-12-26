@@ -1,158 +1,66 @@
-# Watergun UI Design System
+# Watergun design system
 
-This document is the UI contract for Rails ERB screens in this repository.
+How Watergun's interface looks and how it is built. Read this before you change a screen.
 
-## Docs
+- [components.md](components.md): every helper and what it is for
+- [patterns.md](patterns.md): how screens are put together
+- [migration-guide.md](migration-guide.md): adding a component, and the checklist for UI changes
 
-- `components.md`: component/helper API signatures and usage
-- `patterns.md`: canonical layout/pattern rules and allowed/forbidden examples
-- `migration-guide.md`: migration process and UI PR checklist
+**See it running:** `/design-system` shows every component in every state. It exists in development and test only. Open it in light and dark, and at phone width, when you change a component.
 
-## Goals
+## Principles
 
-- Keep the current Watergun visual language.
-- Make repeated controls come from shared helper APIs and partials.
-- Allow Tailwind utilities for layout composition only.
+1. **Quiet and precise.** Colour means status, or the one main action. Everything else is neutral.
+2. **What is broken comes first.** A failure names its cause and offers the next step where it is shown.
+3. **Rows and rules, not boxes.** Lists are separated by a line. A border around something means it stands apart.
+4. **Say it once, plainly.** Sentence case, everyday words, no text that repeats what the screen already shows.
+5. **Light and dark are equals.** Both follow the device. There is no switch.
 
-## Rules
+## Where things live
 
-Allowed:
-- layout utilities (`flex`, `grid`, spacing, responsive wrappers)
-- one-off structural wrappers for page composition
+| What | Where |
+|---|---|
+| Tokens and component classes | `app/assets/stylesheets/application.css` |
+| Buttons, headers, forms, dialogs, menus | `app/helpers/ui_helper.rb` |
+| Icons and the logo | `app/helpers/icon_helper.rb` |
+| States of apps, services, deploys and activity | `app/helpers/status_helper.rb` |
+| Meters, trend lines, amounts and times | `app/helpers/metrics_helper.rb` |
+| Sidebar, phone tabs, page tabs | `app/helpers/navigation_helper.rb` |
+| Markup behind the helpers | `app/views/shared/ui/`, `app/views/shared/` |
 
-Disallowed:
-- inline `style=""` for static styling
-- new ad hoc button bundles in templates
-- repeated empty-state/list/danger-zone markup copied per page
+Components are Rails helpers that render small partials. Turbo can broadcast them from a job, and they need no extra library.
 
-## Primitive API Contract
+## Tokens
 
-All helpers live in `UiHelper`.
+Use the token, never a hex value or a Tailwind palette colour. The values are in `@theme`, with the dark ones right below it.
 
-### `button`
+| Token | For |
+|---|---|
+| `base` | Behind the panel, logs, copied values |
+| `surface` | The panel, dialogs, menus |
+| `elevated` | Hover, selection, meter track |
+| `border`, `border-strong` | Lines; edges of inputs and checkboxes |
+| `text-primary`, `text-secondary` | Text; supporting text |
+| `text-muted` | Decoration only, such as an icon in an empty state |
+| `accent`, `accent-hover`, `on-accent` | The main action, links, focus, the open tab |
+| `success`, `warning`, `error` and `-soft` | Status only |
 
-```ruby
-button(text = nil, href: nil, variant: :primary, size: :md, type: :button,
-  class: nil, data: {}, method: nil, disabled: false, turbo_submits_with: nil,
-  **options, &block)
-```
+Text tokens reach 4.5:1 on every background they are used on, and control edges reach 3:1. Check both modes when you change one.
 
-- Variants: `:primary`, `:secondary`, `:ghost`, `:danger`
-- Sizes: `:xs`, `:sm`, `:md`
-- `href:` renders a link; no `href:` renders a `<button>`.
+Type is Inter, with JetBrains Mono for what a person could paste in a terminal: names of variables, hosts, commits, logs.
 
-### `submit_button`
+## Sizes
 
-```ruby
-submit_button(text, variant: :primary, size: :sm, **options)
-```
+| | Desktop | Phone (under 640px) |
+|---|---|---|
+| Button, input | 36px | 44px |
+| Small button | 30px | 44px |
+| Icon button | 32px | 44px |
 
-- Delegates to `button`.
-- Uses `type="submit"` and default Turbo loading text with spinner.
+The sidebar gives way to a top bar and bottom tabs under 768px. Rows respond to the width of the panel, not the window.
 
-### `icon_button`
+## Layout utilities
 
-```ruby
-icon_button(label:, href: nil, icon: nil, variant: :ghost, size: :sm,
-  type: :button, class: nil, data: {}, **options, &block)
-```
+Tailwind utilities are for arranging components: `flex`, `gap-*`, `max-w-*`. When the same group of utilities appears a second time, it is a component: give it a class or a helper.
 
-- Icon-only control with required accessible label.
-- Accepts icon via `icon:` string/safe HTML or block.
-
-### `page_header`
-
-```ruby
-page_header(title:, subtitle: nil, actions: nil, &block)
-```
-
-- Renders consistent page title/subtitle/actions shell.
-
-### `empty_state`
-
-```ruby
-empty_state(title:, body: nil, icon: nil, actions: nil, &block)
-```
-
-- Standard card for empty collections.
-
-### `danger_zone`
-
-```ruby
-danger_zone(title:, description:, actions: nil, &block)
-```
-
-- Standard destructive section shell.
-
-### `back_link`
-
-```ruby
-back_link(text, path, **options)
-```
-
-- Canonical compact back navigation link.
-
-### `modal_trigger`
-
-```ruby
-modal_trigger(text = nil, modal_id:, variant: :primary, size: :sm, **options, &block)
-```
-
-- Standard modal-open trigger.
-- Uses Stimulus (`dialog-trigger`) instead of inline `onclick`.
-
-## Shared Partials
-
-- `app/views/shared/ui/_page_header.html.erb`
-- `app/views/shared/ui/_empty_state.html.erb`
-- `app/views/shared/ui/_danger_zone.html.erb`
-
-## Milestone 0 Cleanup Notes
-
-- Legacy duplicate/stale templates are removed when not in active flow.
-- Legacy route helper usage in active templates is replaced with project-scoped helpers.
-
-## Testing Expectations
-
-- Helper tests cover API signatures and variant/size mappings.
-- Controller integration assertions cover key primitives on active pages.
-
-## Guardrails
-
-Guardrails script and CI checks are added after P0 page migrations are complete.
-
-## Configuration controls
-
-Settings use `config_action(text, variant: :primary, icon: nil, label: nil,
-type: :button, **options)` rather than repeating button classes. Pass
-`type: :submit` for saves; links preserve `href`, Turbo method/confirmation
-and lazy-frame data. `config_modal_trigger(text, modal_id:)` opens inline
-dialogs. `config_close_button` retains native `form method="dialog"` closure.
-`config_modal_footer(submit:, variant: :primary)` renders an explicit Cancel
-button (`dialog#close`) and scoped submit aligned at the end of the form.
-
-Desktop configuration controls are explicitly 32px high; icon buttons are
-32px square with 16px SVGs, independent of glyph metrics. On mobile (≤640px),
-primary Save/Add controls are 44px high. Secondary, danger and icon controls
-remain visibly 32px high, with 6px reserved margin and a pointer-active
-pseudo-element extending 6px on every side: **44px hit area, 32px visible
-footprint**. No text/icon scaling or enlarged filled Cancel. Do not remove
-these margins or place overlapping controls in the reserved hit area.
-Menu items and restart-option labels use actual 44px row targets on mobile.
-
-`row_actions(id:, label:) { ... }` shares a native button trigger, unique
-`aria-controls`, `aria-haspopup="menu"`, and live `aria-expanded`. Its block
-contains buttons/links with `role="menuitem"` and `tabindex: -1`. A manual
-native popover places menus in the top layer (not clipped by rows/cards).
-The Stimulus controller handles Enter/Space, arrows, Home/End, Escape,
-Tab, outside click, resize/scroll, disconnect and Turbo before-cache.
-Opening focuses the first/last visible item; Escape and action selection
-restore trigger focus (a subsequently opened native dialog owns focus).
-Do not add unsupported Domain/Mount edit routes. Destructive links retain
-Turbo confirmations; storage detach requires its existing action dialog.
-
-Variable reveal/hide stays scoped to one row. Copy announces success only
-when clipboard writing resolves and announces failure when unavailable or
-denied. Existing lazy Turbo add/edit forms and successful close/replace
-responses remain unchanged. General settings retain three independent
-forms/saves, never a global Save or invented unsaved state.
+Static `style=""`, inline `onclick`, and `<button>` without a `type` are rejected by `script/check-ui-consistency`.
