@@ -5,9 +5,6 @@ export default class extends Controller {
   static targets = ["input", "result", "empty"]
 
   connect() {
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) {
-      document.querySelectorAll("[data-shortcut-hint]").forEach(hint => { hint.textContent = "⌘K" })
-    }
     this.filter()
   }
 

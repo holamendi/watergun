@@ -17,6 +17,9 @@
 //
 import '@hotwired/turbo-rails'
 
+// On the root element, because a live refresh redraws the body.
+document.documentElement.classList.toggle('mac', /Mac|iPhone|iPad/.test(navigator.platform))
+
 Turbo.StreamActions.redirect = function () {
   const url = this.getAttribute('url') || '/'
   Turbo.visit(url)

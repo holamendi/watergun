@@ -152,6 +152,7 @@
   .nav-heading { @apply flex h-9 items-center justify-between pl-2.5 text-xs text-text-secondary; }
 
   .kbd { @apply rounded border border-border px-1.5 text-xxs text-text-secondary; }
+  :root:not(.mac) .only-mac, .mac .not-mac { display: none; }
 
   .topbar, .tab-bar { @apply hidden; }
   .tab-bar-item { @apply flex h-14 flex-col items-center justify-center gap-0.5 text-xxs text-text-secondary; }

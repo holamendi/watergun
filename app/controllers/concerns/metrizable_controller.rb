@@ -14,7 +14,7 @@ module MetrizableController
     data = containers.checked_within(from: 1.hour.ago).map do |container|
       {
         name: container.name,
-        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average(:cpu_percentage)
+        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average(:cpu_percentage).transform_values { it&.round(1) }
       }
     end
 
@@ -26,7 +26,7 @@ module MetrizableController
     data = containers.checked_within(from: 1.hour.ago).map do |container|
       {
         name: container.name,
-        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average("ROUND(memory_used_bytes / 1048576.0, 2)")
+        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average("memory_used_bytes / 1048576.0").transform_values { it&.round }
       }
     end
 
