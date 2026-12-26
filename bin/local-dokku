@@ -23,16 +23,23 @@ def container_running?
   `docker ps --format '{{.Names}}' 2>/dev/null`.include?(CONTAINER_NAME)
 end
 
+# Docker accepts connections on a published port before sshd is running, so wait
+# for the SSH banner instead.
 def wait_for_ssh
   puts "Waiting for Dokku SSH to be ready on port #{SSH_PORT}..."
-  30.times do
-    TCPSocket.new("127.0.0.1", SSH_PORT).close
-    puts "SSH is ready."
-    return
+  90.times do
+    socket = TCPSocket.new("127.0.0.1", SSH_PORT)
+    banner = socket.wait_readable(1) && socket.gets
+    socket.close
+    if banner&.start_with?("SSH-")
+      puts "SSH is ready."
+      return
+    end
+    sleep 1
   rescue Errno::ECONNREFUSED, Errno::ECONNRESET
     sleep 1
   end
-  abort "Error: SSH not ready after 30s"
+  abort "Error: SSH not ready after 90 attempts"
 end
 
 def create_watergun_user
@@ -59,6 +66,10 @@ def boot_rails!
   require File.expand_path("../config/environment", __dir__)
 end
 
+def host_cpu_type
+  RbConfig::CONFIG["host_cpu"].match?(/arm|aarch/) ? :arm64 : :x86
+end
+
 def ensure_server
   puts "Ensuring local server exists in Watergun dev database..."
   boot_rails!
@@ -68,7 +79,7 @@ def ensure_server
 
   server = account.servers.find_by(public_ip: "127.0.0.1")
   if server.nil?
-    server = account.servers.create!(name: "local-dokku", public_ip: "127.0.0.1", ssh_port: SSH_PORT, cpu_type: :arm64, status: :active)
+    server = account.servers.create!(name: "local-dokku", public_ip: "127.0.0.1", ssh_port: SSH_PORT, cpu_type: host_cpu_type, status: :active)
     puts "Created local server (127.0.0.1:#{SSH_PORT})"
   else
     puts "Local server already exists (127.0.0.1:#{SSH_PORT})"
