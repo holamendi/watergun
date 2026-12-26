@@ -1,19 +1,10 @@
-<% kept_apps = project.apps.select(&:kept?) %>
-<% kept_services = project.services.select(&:kept?) %>
-
-<%= link_to project_path(project),
-    id: dom_id(project),
-    class: "project-card" do %>
-  <div class="project-card-header">
-    <div class="project-name"><%= project.name %></div>
-  </div>
-
-  <div class="project-stats">
-    <div class="project-stat">
-      <span class="project-stat-num"><%= kept_apps.size %></span> <%= "app".pluralize(kept_apps.size) %>
-    </div>
-    <div class="project-stat">
-      <span class="project-stat-num"><%= kept_services.size %></span> <%= "service".pluralize(kept_services.size) %>
-    </div>
-  </div>
+<%# locals: (project:) -%>
+<%= link_to project_path(project), id: dom_id(project), class: "row" do %>
+  <%= icon(:app, size: 18, class: "text-text-secondary") %>
+  <span class="row-main">
+    <span class="row-title"><%= project.name %></span>
+    <span class="row-detail"><%= pluralize(project.kept_apps.size, "app") %>, <%= pluralize(project.kept_services.size, "service") %></span>
+  </span>
+  <%= status_icon(:failed, label: "Has a failed app") if project.failing? %>
+  <%= icon(:chevron_right, size: 14, class: "text-text-secondary") %>
 <% end %>

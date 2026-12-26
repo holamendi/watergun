@@ -1,43 +1,18 @@
+<%# locals: (pagy:) -%>
 <% if pagy.pages > 1 %>
-  <div class="flex justify-center mt-6">
-    <div class="join">
-      <% if pagy.previous %>
-        <%= icon_button(label: "Previous page", href: pagy.page_url(pagy.previous), variant: :secondary, size: :sm, class: "join-item") do %>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        <% end %>
-      <% else %>
-        <%= icon_button(label: "Previous page", variant: :secondary, size: :sm, class: "join-item btn-disabled", disabled: true) do %>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        <% end %>
-      <% end %>
+  <nav class="pagination" aria-label="Pages">
+    <%= icon_button(label: "Previous page", icon: :back, href: (pagy.page_url(pagy.previous) if pagy.previous), disabled: !pagy.previous) %>
 
-      <% pagy.data_hash(data_keys: [:series])[:series].each do |item| %>
-        <% if item.is_a?(Integer) %>
-          <%= button item, href: pagy.page_url(item), variant: :secondary, size: :sm, class: "join-item" %>
-        <% elsif item.is_a?(String) %>
-          <%= button item, variant: :secondary, size: :sm, class: "join-item btn-active", disabled: true %>
-        <% elsif item == :gap %>
-          <%= button "...", variant: :secondary, size: :sm, class: "join-item btn-disabled", disabled: true %>
-        <% end %>
-      <% end %>
-
-      <% if pagy.next %>
-        <%= icon_button(label: "Next page", href: pagy.page_url(pagy.next), variant: :secondary, size: :sm, class: "join-item") do %>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        <% end %>
+    <% pagy.data_hash(data_keys: [:series])[:series].each do |item| %>
+      <% if item.is_a?(Integer) %>
+        <%= link_to item, pagy.page_url(item), class: "page-link" %>
+      <% elsif item == :gap %>
+        <span class="page-gap">…</span>
       <% else %>
-        <%= icon_button(label: "Next page", variant: :secondary, size: :sm, class: "join-item btn-disabled", disabled: true) do %>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        <% end %>
+        <span class="page-link" aria-current="page"><%= item %></span>
       <% end %>
-    </div>
-  </div>
+    <% end %>
+
+    <%= icon_button(label: "Next page", icon: :chevron_right, href: (pagy.page_url(pagy.next) if pagy.next), disabled: !pagy.next) %>
+  </nav>
 <% end %>

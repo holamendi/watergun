@@ -1,25 +1,15 @@
+<% @title = "Activity" %>
 <%= turbo_stream_from Current.account, :operations %>
 
-<% @title = "Activity" %>
+<%= page_header(title: "Activity") %>
 
-<div class="page-shell py-6">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">Activity</h1>
-      <div class="page-header-sub">Recent operations across all projects</div>
-    </div>
+<div class="page-body">
+  <div id="operations" class="peer has-[a]:border-t has-[a]:border-border">
+    <%= render @operations %>
+  </div>
+  <div class="peer-has-[a]:hidden">
+    <%= empty_state(title: "Nothing has happened yet", body: "Deploys, restarts and settings changes show up here.", icon: :activity) %>
   </div>
 
-  <% if @operations.any? %>
-    <div id="operations" class="activity-list">
-      <%= render @operations %>
-    </div>
-
-    <%= render "shared/pagination", pagy: @pagy %>
-  <% else %>
-    <div class="bg-surface rounded-lg border border-border p-8 text-center">
-      <h3 class="text-sm font-medium text-text-primary">No activity yet</h3>
-      <p class="mt-1 text-xs text-text-muted">Operations will appear here as they run.</p>
-    </div>
-  <% end %>
+  <%= render "shared/pagination", pagy: @pagy %>
 </div>

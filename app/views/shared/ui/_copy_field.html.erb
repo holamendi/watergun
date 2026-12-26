@@ -1,0 +1,8 @@
+<%# locals: (label:, value:) -%>
+<div class="copy-field" data-ui-component="copy-field" data-controller="clipboard" data-clipboard-text-value="<%= value %>">
+  <code class="copy-field-value"><%= value %></code>
+  <%= icon_button(label: "Copy #{label}", data: {action: "clipboard#copy"}) do %>
+    <span class="inline-flex" data-clipboard-target="icon"><%= icon(:copy) %></span>
+  <% end %>
+  <span class="sr-only" role="status" data-clipboard-target="status"></span>
+</div>

@@ -1,35 +1,16 @@
 <%= turbo_stream_from @app, :deployments %>
+<%= render "projects/apps/masthead", app: @app, active_tab: :deployments %>
 
-<%= render "projects/apps/header", app: @app, active_tab: :deployments %>
-
-<div class="page-shell py-6">
-  <% if @app.github_repo.present? %>
-    <%= page_header(
-        title: "Deployments",
-        subtitle: "#{@deployments.size} total #{'deployment'.pluralize(@deployments.size)}"
-      ) do %>
-      <% unless @app.temporary_status? %>
-        <%= form_with url: project_app_deployments_path(@app.project, @app), data: { turbo_stream: true } do %>
-          <%= submit_button "Deploy Now", size: :sm %>
-        <% end %>
-      <% end %>
-    <% end %>
-
-    <% if @deployments.any? %>
-      <div id="deployments" class="resource-list">
-        <%= render @deployments %>
-      </div>
-    <% else %>
-      <%= empty_state(title: "No deployments yet", body: "Click Deploy Now to get started.") %>
-    <% end %>
+<div class="page-body">
+  <% if @app.github_repo.present? || @deployments.any? %>
+    <%# Kept in the page while empty, because a new deploy is prepended to it. %>
+    <div id="deployments" class="peer has-[a]:border-t has-[a]:border-border">
+      <%= render @deployments %>
+    </div>
+    <div class="peer-has-[a]:hidden">
+      <%= empty_state(title: "No deploys yet", body: "Deploy builds the newest commit on #{@app.github_repo&.branch || "your branch"}.", icon: :app) %>
+    </div>
   <% else %>
-    <%= empty_state(
-        title: "Connect a GitHub repository",
-        body: "Link a repository to enable deployments."
-      ) do %>
-      <%= button "Connect Repository",
-          href: new_project_app_github_repo_path(@project, @app),
-          size: :sm %>
-    <% end %>
+    <%= empty_state(title: "No repository connected", body: "This app was added without a GitHub repository, so Watergun can't deploy it.", icon: :git) %>
   <% end %>
 </div>

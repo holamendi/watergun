@@ -35,7 +35,7 @@ class OperationsControllerTest < ActionDispatch::IntegrationTest
       operation = operations(:deploy_running)
       get operation_url(operation)
       assert_response :success
-      assert_includes response.body, "Waiting for action to complete"
+      assert_includes response.body, "The log appears when this finishes"
     end
 
     test "returns 404 for operation from another account" do

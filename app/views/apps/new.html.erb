@@ -1,0 +1,14 @@
+<% @title = "New app" %>
+
+<% if turbo_frame_request? %>
+  <%= modal_frame "new_app", title: "New app" do %>
+    <%= render "projects/apps/new_form", create_app: @create_app, url: apps_path, projects: @projects, dialog: true %>
+  <% end %>
+<% else %>
+  <%= page_header(title: "New app") %>
+  <div class="page-body">
+    <div class="w-full max-w-md">
+      <%= render "projects/apps/new_form", create_app: @create_app, url: apps_path, projects: @projects %>
+    </div>
+  </div>
+<% end %>

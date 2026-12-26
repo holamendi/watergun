@@ -1,53 +1,45 @@
-<% @title = "New Service" %>
+<% @title = "New service" %>
 
-<div class="page-shell py-6">
-  <div class="max-w-2xl">
-    <div class="page-header">
-      <h1 class="page-title">New Service</h1>
+<%= page_header(title: "New service", subtitle: @project.name) %>
+
+<div class="page-body">
+  <%= form_with model: @create_service, scope: :create_service, url: project_services_path(@project), method: :post, class: "flex max-w-3xl flex-col gap-6" do |form| %>
+    <fieldset class="flex flex-col">
+      <legend class="field-label">Type</legend>
+      <div class="choice-grid">
+        <% {
+            postgres: ["PostgreSQL", "Relational database"],
+            mysql: ["MySQL", "Relational database"],
+            mariadb: ["MariaDB", "Relational database"],
+            mongo: ["MongoDB", "Document database"],
+            clickhouse: ["ClickHouse", "Analytics database"],
+            redis: ["Redis", "Cache and queue"],
+            memcached: ["Memcached", "Cache"],
+            rabbitmq: ["RabbitMQ", "Message queue"],
+            elasticsearch: ["Elasticsearch", "Search"],
+            meilisearch: ["Meilisearch", "Search"]
+          }.each do |type, (name, purpose)| %>
+          <label class="choice">
+            <%= form.radio_button :service_type, type, class: "sr-only" %>
+            <span class="font-medium"><%= name %></span>
+            <span class="text-xs text-text-secondary"><%= purpose %></span>
+          </label>
+        <% end %>
+      </div>
+      <% if @create_service.errors[:service_type].any? %>
+        <p class="field-error">Pick a type.</p>
+      <% end %>
+    </fieldset>
+
+    <div class="max-w-sm">
+      <%= form_field(form, :name, label: "Name", hint: "Leave it empty for a generated name.") do |field| %>
+        <%= form.text_field :name, class: "input", autocomplete: "off", placeholder: "shop-db", **field %>
+      <% end %>
     </div>
 
-    <%= form_with model: @create_service, scope: :create_service, url: project_services_path(@project), method: :post do |form| %>
-      <div class="settings-sections">
-        <div class="settings-section settings-section-last">
-          <h3 class="settings-section-title">Service Type</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <%
-              services = {
-                postgres: { name: "PostgreSQL", desc: "Relational database" },
-                redis: { name: "Redis", desc: "In-memory cache" },
-                mysql: { name: "MySQL", desc: "Relational database" },
-                mariadb: { name: "MariaDB", desc: "MySQL fork" },
-                mongo: { name: "MongoDB", desc: "Document database" },
-                memcached: { name: "Memcached", desc: "Memory cache" },
-                elasticsearch: { name: "Elasticsearch", desc: "Search engine" },
-                rabbitmq: { name: "RabbitMQ", desc: "Message queue" },
-                clickhouse: { name: "ClickHouse", desc: "Analytics database" },
-                meilisearch: { name: "Meilisearch", desc: "Search engine" }
-              }
-            %>
-            <% services.each do |key, info| %>
-              <label class="cursor-pointer">
-                <%= form.radio_button :service_type, key, class: "hidden peer" %>
-                <div class="bg-surface rounded-xl border-2 border-border p-4 peer-checked:border-accent peer-checked:bg-accent/5 hover:bg-elevated/30 transition-colors">
-                  <div class="font-mono text-sm font-medium text-text-primary"><%= info[:name] %></div>
-                  <div class="text-xxs text-text-muted"><%= info[:desc] %></div>
-                </div>
-              </label>
-            <% end %>
-          </div>
-
-          <% if @create_service.errors.any? %>
-            <div class="text-error text-xs mt-4">
-              <%= @create_service.errors.full_messages.join(", ") %>
-            </div>
-          <% end %>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-3 mt-6">
-        <%= button "Cancel", href: project_path(@project), variant: :secondary, size: :sm %>
-        <%= submit_button "Create Service" %>
-      </div>
-    <% end %>
-  </div>
+    <div class="actions">
+      <%= submit_button "Create service" %>
+      <%= button "Cancel", href: project_path(@project), variant: :secondary %>
+    </div>
+  <% end %>
 </div>

@@ -1,22 +1,14 @@
-<%= form_with model: github_repo, url: project_app_github_repo_path(github_repo.app.project, github_repo.app), class: "config-settings-form", id: "github_repo_form" do |form| %>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-    <fieldset class="fieldset">
-      <legend class="fieldset-legend">Repository</legend>
-      <%= form.text_field :repo, disabled: true, class: "input w-full font-mono text-text-muted cursor-not-allowed" %>
-    </fieldset>
-    <fieldset class="fieldset">
-      <legend class="fieldset-legend">Branch</legend>
-      <%= form.text_field :branch, disabled: true, class: "input w-full font-mono text-text-muted cursor-not-allowed" %>
-    </fieldset>
-  </div>
-  <label class="flex items-start gap-3 cursor-pointer">
-    <%= form.check_box :webhook_deploy, class: "checkbox mt-1" %>
-    <div>
-      <span class="text-xs font-medium">Deploy on Push</span>
-      <p class="text-xs text-text-muted mt-0.5">Automatically deploy the app when a push is made to the <code class="font-mono bg-elevated px-1 py-0.5 rounded-sm text-xxs"><%= github_repo.branch %></code> branch.</p>
-    </div>
-  </label>
-  <div class="config-form-footer">
-    <%= config_action "Save repository", type: :submit %>
-  </div>
+<%# locals: (github_repo:) -%>
+<% if github_repo.persisted? %>
+  <%= form_with model: github_repo, url: project_app_github_repo_path(github_repo.app.project, github_repo.app), class: "form-column", id: "github_repo_form" do |form| %>
+    <p class="flex min-w-0 items-center gap-2">
+      <%= icon(:git, class: "text-text-secondary") %>
+      <%= link_to github_repo.repo, github_repo.web_url, target: "_blank", rel: "noopener", class: "truncate font-mono text-xs hover:underline" %>
+      <span class="text-text-secondary"><%= github_repo.branch %></span>
+    </p>
+    <%= check_field(form, :webhook_deploy, label: "Deploy on every push", hint: "Each push to #{github_repo.branch} builds and releases the app.") %>
+    <div class="actions"><%= submit_button "Save repository" %></div>
+  <% end %>
+<% else %>
+  <p class="text-text-secondary" id="github_repo_form">This app was added without a GitHub repository.</p>
 <% end %>

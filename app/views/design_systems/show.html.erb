@@ -1,0 +1,181 @@
+<% @title = "Components" %>
+
+<%= page_header(title: "Components", subtitle: "What every Watergun screen is made of") %>
+
+<div class="page-body">
+  <section>
+    <%= section_header("Colours", ruled: true) %>
+    <div class="grid grid-cols-2 gap-x-6 gap-y-3 pt-4 @lg:grid-cols-4">
+      <% {
+          "Ground" => "bg-base", "Panel" => "bg-surface", "Fill" => "bg-elevated", "Line" => "bg-border",
+          "Control edge" => "bg-border-strong", "Text" => "bg-text-primary", "Quiet text" => "bg-text-secondary", "Accent" => "bg-accent",
+          "Running" => "bg-success", "Busy" => "bg-warning", "Failed" => "bg-error"
+        }.each do |name, css| %>
+        <div class="flex items-center gap-3"><span class="size-8 rounded-md border border-border <%= css %>"></span> <%= name %></div>
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Type", ruled: true) %>
+    <div class="flex flex-col gap-2 pt-4">
+      <p class="page-title">Page title, 20 px</p>
+      <p class="modal-title">Dialog title, 17 px</p>
+      <p class="section-title">Section title, 14 px</p>
+      <p>Body text, 14 px. Most of the interface is set in this size.</p>
+      <p class="text-xs text-text-secondary">Second line of a row, 13 px</p>
+      <p class="font-mono text-xs">DATABASE_URL, code at 13 px</p>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Status", ruled: true) %>
+    <div class="flex flex-wrap gap-x-8 gap-y-4 pt-4">
+      <% %w[running deploying failed stopped].each do |status| %>
+        <span class="inline-flex items-center gap-2.5"><%= status_icon(status, label: nil) %> <%= status.humanize %></span>
+      <% end %>
+      <span class="flex items-center gap-2"><%= status_badge(:active) %> <%= status_badge(:pending) %> <%= status_badge(:error) %> <%= status_badge(:unknown) %> <%= badge("Default") %></span>
+      <span class="inline-flex items-center gap-2 text-warning"><%= spinner %> Restarting</span>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Icons", ruled: true) %>
+    <div class="flex flex-wrap gap-5 pt-4 text-text-secondary">
+      <% [*IconHelper::ICON_PATHS.keys, :more].each do |name| %>
+        <span title="<%= name %>"><%= icon(name, size: 18) %></span>
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Buttons", ruled: true) %>
+    <div class="flex flex-col gap-3 pt-4">
+      <div class="actions">
+        <%= button "New app", icon: :plus %>
+        <%= button "Open log", variant: :secondary %>
+        <%= button "Add service", variant: :ghost, icon: :plus %>
+        <%= button "Delete app", variant: :danger %>
+        <%= icon_button(label: "Search", icon: :search) %>
+        <%= row_actions(id: "example_menu", label: "Example actions") do %>
+          <%= menu_item "Set as default" %>
+          <%= menu_item "Copy value" %>
+          <%= menu_item "Delete", danger: true %>
+        <% end %>
+      </div>
+      <div class="actions">
+        <%= button "Disabled", disabled: true %>
+        <%= button(safe_join([spinner(size: 14), "Saving"]), disabled: true) %>
+        <%= button "Small", variant: :secondary, size: :sm %>
+        <%= modal_trigger "Open a dialog", modal_id: "example_modal", variant: :secondary %>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Fields", ruled: true) %>
+    <%= form_with model: @form, scope: :example, url: design_system_path, method: :get, class: "form-column pt-4" do |form| %>
+      <%= form_field(form, :repo, label: "Repository") do |field| %>
+        <%= form.text_field :repo, class: "input input-mono", **field %>
+      <% end %>
+      <%= form_field(form, :branch, label: "Branch", hint: "Pushes to this branch are deployed.") do |field| %>
+        <%= form.text_field :branch, class: "input input-mono", **field %>
+      <% end %>
+      <%= form_field(form, :project, label: "Project") do |field| %>
+        <%= form.select :project, ["Storefront", "Company site"], {}, class: "input", **field %>
+      <% end %>
+      <%= form_field(form, :name, label: "Email", hint: "It can't be changed here.") do |field| %>
+        <%= form.text_field :name, class: "input", value: "you@example.com", readonly: true, **field %>
+      <% end %>
+      <%= check_field(form, :webhook_deploy, label: "Deploy on every push", hint: "Each push builds and releases the app.") %>
+    <% end %>
+  </section>
+
+  <section>
+    <%= section_header("Something needs attention", ruled: true) %>
+    <div class="pt-4">
+      <%= notice(title: "admin failed to deploy", meta: "3 h ago", body: "Your Ruby version is 3.4.8, but your Gemfile specified 4.0.7") do %>
+        <%= button "Open log", variant: :secondary %>
+        <%= button "Retry", variant: :secondary %>
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Meters", ruled: true) %>
+    <div class="meters pt-4">
+      <%= meter(label: "CPU", percent: 31, detail: "Load 1.24") %>
+      <%= meter(label: "Memory", percent: 62, detail: "9.9 of 16 GB") %>
+      <%= meter(label: "Disk", percent: nil) %>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Rows", count: 3, ruled: true) do %>
+      <%= button "Add app", variant: :ghost, size: :sm, icon: :plus %>
+    <% end %>
+    <% [["checkout-api", "Retry declined cards once", :deploying, 22, "Deploying"], ["web-shop", "Fix rounding in cart totals", :running, 14, "12 min ago"], ["reports", "Add quarterly export", :running, 4, "1 day ago"]].each do |name, detail, status, load, time| %>
+      <%= link_to "#rows", class: "row" do %>
+        <%= status_icon(status) %>
+        <span class="row-main"><span class="row-title"><%= name %></span><span class="row-detail"><%= detail %></span></span>
+        <span class="row-project">Storefront</span>
+        <%= sparkline(Array.new(24) { |hour| load * (1 + 0.6 * Math.sin(hour * 0.9 + load)) }, label: "CPU over 24 hours") %>
+        <span class="row-figure">312 MB</span>
+        <span class="row-time"><%= time %></span>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section>
+    <%= section_header("Navigation", ruled: true) %>
+    <div class="flex flex-col gap-5 pt-2">
+      <%= tab_nav([["Deploys", "#", true], ["Logs", "#", false], ["Metrics", "#", false], ["Settings", "#", false]], label: "Example tabs") %>
+      <div class="w-40"><%= side_nav([["General", "#", false], ["Variables", "#", true], ["Domains", "#", false]], label: "Example sections") %></div>
+      <%= back_link "All deploys", "#" %>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Facts and values", ruled: true) %>
+    <div class="flex flex-col gap-5 pt-4">
+      <%= fact_list("Commit" => "4e1c9a2", "Author" => "priya", "Started" => "12 min ago", "Duration" => "1 min 48 s") %>
+      <%= copy_field(label: "connection string", value: "postgres://shop:secret@dokku-postgres-shop-db:5432/shop") %>
+      <div class="log-panel"><div class="log-panel-content">
+        <%= render "shared/ssh_command", command: {"cmd" => "dokku git:sync admin main", "output" => [{"data" => "-----> Building with dockerfile\n\e[31mERROR: failed to build\e[0m\n"}], "exit_code" => 18} %>
+      </div></div>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Empty and dangerous", ruled: true) %>
+    <div class="flex flex-col gap-6 pt-4">
+      <%= empty_state(title: "No domains yet", body: "Add one to reach the app from the web.", icon: :globe) do %>
+        <%= button "Add domain" %>
+      <% end %>
+      <%= danger_zone(title: "Delete app", description: "Removes the app with its deploys, domains and variables from the server.") do %>
+        <%= button "Delete app", variant: :danger %>
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <%= section_header("Messages", ruled: true) %>
+    <div class="flex max-w-sm flex-col gap-3 pt-4">
+      <% {success: "web-shop: deployment finished", error: "Invalid deployment parameters"}.each do |type, message| %>
+        <div class="toast"><%= status_icon(type, label: nil) %> <p class="flex-1"><%= message %></p> <%= icon_button(label: "Dismiss", icon: :close) %></div>
+      <% end %>
+    </div>
+  </section>
+</div>
+
+<%= modal(id: "example_modal", title: "Add variable") do %>
+  <%= form_with scope: :example_variable, url: design_system_path, method: :get do |form| %>
+    <%= form_field(form, :name, label: "Name") do |field| %>
+      <%= form.text_field :name, class: "input input-mono", value: "MAIL_FROM", **field %>
+    <% end %>
+    <%= form_field(form, :value, label: "Value") do |field| %>
+      <%= form.text_field :value, class: "input input-mono", value: "hello@example.com", **field %>
+    <% end %>
+    <%= modal_footer(submit: "Add variable") %>
+  <% end %>
+<% end %>

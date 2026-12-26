@@ -1,0 +1,11 @@
+<%# locals: (server:, check:) -%>
+<section aria-label="<%= server.name %>">
+  <div class="meters">
+    <%= meter(label: "CPU", percent: check.cpu_usage, detail: ("Load #{check.load_average.round(2)}" if check.load_average)) %>
+    <%= meter(label: "Memory", percent: check.memory_usage, detail: bytes_of(check.memory_used_bytes, check.memory_total_bytes)) %>
+    <%= meter(label: "Disk", percent: check.disk_usage, detail: bytes_of(check.disk_used_bytes, check.disk_total_bytes)) %>
+  </div>
+  <% if check.timestamp < 5.minutes.ago %>
+    <p class="mt-3 text-xs text-warning">Last heard from <%= server.name %> <%= short_time_ago(check.timestamp) %>.</p>
+  <% end %>
+</section>

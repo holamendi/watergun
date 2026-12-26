@@ -1,20 +1,10 @@
 <%# locals: (project:, app:, env_variables:) -%>
-
 <div id="env_variables_section">
   <% if env_variables.any? %>
-    <div class="card bg-elevated divide-y divide-border">
-      <div id="env_variables">
-        <%= render env_variables %>
-      </div>
+    <div class="border-t border-border">
+      <%= render partial: "projects/apps/env_variables/env_variable", collection: env_variables, locals: {project: project, app: app} %>
     </div>
   <% else %>
-    <%= empty_state(
-        title: "No environment variables",
-        body: "Add variables to configure your app."
-      ) do %>
-      <%= config_action "+ Add Variable",
-          href: new_project_app_env_variable_path(project, app),
-          data: { turbo_frame: "env_variable_form" } %>
-    <% end %>
+    <%= empty_state(title: "No variables yet", body: "Settings and secrets your app reads from its environment.") %>
   <% end %>
 </div>

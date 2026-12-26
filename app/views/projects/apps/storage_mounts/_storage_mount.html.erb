@@ -24,25 +24,19 @@ end %>
 end %>
 
 <div id="<%= dom_id(storage_mount) %>">
-  <div class="storage-mount-row">
-    <div class="storage-mount-paths">
-      <span class="storage-container-path" title="<%= storage_mount.container_path %>"><%= storage_mount.container_path %></span>
-      <span class="storage-host-path" title="<%= storage_mount.host_path %>"><%= storage_mount.host_path %></span>
-      <span class="storage-ownership"><%= ownership %></span>
+  <div class="row storage-mount-row">
+    <div class="row-main">
+      <code class="block truncate text-xs font-medium" title="<%= storage_mount.container_path %>"><%= storage_mount.container_path %></code>
+      <code class="storage-host-path block truncate text-xxs text-text-secondary" title="<%= storage_mount.host_path %>"><%= storage_mount.host_path %></code>
+      <span class="storage-ownership row-detail"><%= ownership %></span>
     </div>
-    <div class="storage-mount-status"><%= badge(status_label, color: status_color) %></div>
-    <div class="storage-mount-actions">
-      <% if resume_label || detach_label %>
-        <%= row_actions(id: dom_id(storage_mount, :actions), label: "Actions for #{storage_mount.container_path}") do %>
-            <% if resume_label %>
-              <%= modal_trigger resume_label, modal_id: dom_id(storage_mount, :resume_modal), variant: :ghost, class: "storage-menu-action", role: "menuitem", tabindex: -1 %>
-            <% end %>
-            <% if detach_label %>
-              <%= modal_trigger detach_label, modal_id: dom_id(storage_mount, :detach_modal), variant: :ghost, class: "storage-menu-action", role: "menuitem", tabindex: -1 %>
-            <% end %>
-        <% end %>
+    <%= badge(status_label, color: status_color) %>
+    <% if resume_label || detach_label %>
+      <%= row_actions(id: dom_id(storage_mount, :actions), label: "Actions for #{storage_mount.container_path}") do %>
+        <%= modal_trigger resume_label, modal_id: dom_id(storage_mount, :resume_modal), variant: :ghost, class: "menu-item", role: "menuitem", tabindex: -1 if resume_label %>
+        <%= modal_trigger detach_label, modal_id: dom_id(storage_mount, :detach_modal), variant: :ghost, class: "menu-item", role: "menuitem", tabindex: -1 if detach_label %>
       <% end %>
-    </div>
+    <% end %>
   </div>
   <% if resume_label %>
     <%= render "projects/apps/storage_mounts/action_dialog", storage_mount: storage_mount, action: :resume, label: resume_label, method: :patch %>

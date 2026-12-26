@@ -1,0 +1,11 @@
+<%# locals: (command:) -%>
+<% output = Array(command["output"]).map { |chunk| chunk["data"] }.join %>
+<div class="mb-4 last:mb-0">
+  <p class="log-command">$ <%= command["cmd"] %></p>
+  <% if output.present? %>
+    <pre><%= ansi_to_html(output) %></pre>
+  <% end %>
+  <% if command["exit_code"].to_i != 0 %>
+    <p class="mt-1 text-error">Exit code <%= command["exit_code"] %></p>
+  <% end %>
+</div>

@@ -83,6 +83,18 @@ class Operation < ApplicationRecord
     self.class.create!(server:, target:, slug:, payload:, rerun_of: self).tap(&:run_later)
   end
 
+  # One line for a list; failure_message carries the whole report.
+  def failure_reason
+    return unless failure? || error?
+
+    log&.failure_line || failure_message&.[](/^Message: (.+)$/, 1) || failure_message&.lines&.first&.strip
+  end
+
+  # Such as "Update env" for apps.update_env.
+  def title
+    slug.to_s.split(".").last.to_s.humanize
+  end
+
   def running!(at = Time.current)
     update!(status: :running, running_at: at)
   end

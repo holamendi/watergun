@@ -14,8 +14,8 @@ class App::CreateApp
   validates :project, :repo, :branch, presence: true
   validates :webhook_deploy, inclusion: {in: [true, false]}
 
-  validate :validate_remote_repo_exists, if: -> { repo.present? }
-  validate :validate_remote_branch_exists, if: -> { branch.present? }
+  validate :validate_remote_repo_exists, if: -> { project && repo.present? }
+  validate :validate_remote_branch_exists, if: -> { project && branch.present? }
 
   def save
     return false unless valid?

@@ -1,53 +1,26 @@
 <%= turbo_stream_from @deployment %>
+<%= render "projects/apps/masthead", app: @app, active_tab: :deployments %>
 
-<%= render "projects/apps/header", app: @app, active_tab: :deployments %>
+<div class="page-body">
+  <%= back_link "All deploys", project_app_deployments_path(@project, @app) %>
 
-<div class="page-shell py-6">
-  <div class="mb-4">
-    <%= back_link "All Deployments", project_app_deployments_path(@project, @app) %>
-  </div>
+  <%= render "projects/apps/deployments/deployment_info", deployment: @deployment %>
 
-  <div id="<%= dom_id(@deployment, :info) %>">
-    <%= render "projects/apps/deployments/deployment_info", deployment: @deployment %>
-  </div>
-
-  <div class="section-label">Build Log</div>
-  <div class="log-panel">
-    <div id="<%= dom_id(@deployment, :logs) %>"
-         class="log-panel-content log-panel-content-relaxed max-h-[400px] min-h-[200px] space-y-1 text-text-primary"
-         data-controller="auto-scroll">
-
-      <% operation = @deployment.operation %>
-      <% if operation&.log&.ssh_commands.present? %>
-        <% operation.log.ssh_commands.each do |cmd| %>
-          <div class="mb-4">
-            <div class="text-accent font-medium mb-2">$ <%= cmd["cmd"] %></div>
-            <% output_text = cmd["output"]&.map { |o| o["data"] }&.join %>
-            <% if output_text.present? %>
-              <pre class="whitespace-pre-wrap break-words text-text-primary"><%= ansi_to_html(output_text) %></pre>
-            <% end %>
-            <% if cmd["exit_code"] && cmd["exit_code"] != 0 %>
-              <div class="text-error mt-1">Exit code: <%= cmd["exit_code"] %></div>
-            <% end %>
-          </div>
+  <section>
+    <%= section_header("Build log") %>
+    <div class="log-panel">
+      <div id="<%= dom_id(@deployment, :logs) %>" class="log-panel-content max-h-[60vh] min-h-52" data-controller="auto-scroll">
+        <% operation = @deployment.operation %>
+        <% if operation&.log&.ssh_commands.present? %>
+          <%= render partial: "shared/ssh_command", collection: operation.log.ssh_commands, as: :command %>
+        <% elsif @deployment.in_progress? %>
+          <div class="log-placeholder" data-auto-scroll-target="placeholder"><%= spinner(size: 20) %> Waiting for the first lines</div>
+        <% elsif operation&.failure_message.present? %>
+          <pre class="text-error"><%= operation.failure_message %></pre>
+        <% else %>
+          <div class="log-placeholder">No log was kept for this deploy.</div>
         <% end %>
-      <% elsif @deployment.deploying? || @deployment.pending? %>
-        <div class="flex flex-col items-center justify-center py-12 text-text-muted" data-auto-scroll-target="placeholder">
-          <svg class="animate-spin h-5 w-5 text-warning mb-2" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p>Waiting for logs...</p>
-        </div>
-      <% elsif @deployment.error? && operation&.failure_message.present? %>
-        <div class="text-error">
-          <pre class="whitespace-pre-wrap"><%= operation.failure_message %></pre>
-        </div>
-      <% else %>
-        <div class="flex items-center justify-center py-12 text-text-muted">
-          <p>No logs available for this deployment.</p>
-        </div>
-      <% end %>
+      </div>
     </div>
-  </div>
+  </section>
 </div>

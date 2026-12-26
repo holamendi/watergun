@@ -35,7 +35,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "[data-ui-component='page-header']"
-      assert_select "button[data-ui-component='modal-trigger']", text: "New Project"
+      assert_select "button[data-ui-component='modal-trigger']", text: "New project"
     end
   end
 

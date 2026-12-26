@@ -10,20 +10,22 @@ class Project < ApplicationRecord
 
   validates :name, presence: true, uniqueness: {scope: :account_id, conditions: -> { undiscarded }}
 
-  def last_deployment
-    deployments.success.last
+  # Projects of a server with everything the sidebar and search show.
+  def self.for_navigation(server)
+    server.projects.kept.includes(:apps, :services).order(:name).to_a.tap do |projects|
+      App.preload_latest_deployments(projects.flat_map(&:kept_apps))
+    end
   end
 
-  def any_resources?
-    apps.any? || services.any?
+  def kept_apps
+    apps.select(&:kept?).sort_by { it.name.downcase }
   end
 
-  def status
-    kept_apps = apps.select(&:kept?)
-    return :pending if kept_apps.empty?
-    return :deploying if kept_apps.any?(&:deploying?)
-    return :error if kept_apps.any?(&:error?)
-    return :active if kept_apps.any?(&:active?)
-    :pending
+  def kept_services
+    services.select(&:kept?).sort_by { it.name.downcase }
+  end
+
+  def failing?
+    kept_apps.any? { it.health == :failed }
   end
 end

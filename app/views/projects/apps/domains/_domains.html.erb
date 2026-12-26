@@ -1,16 +1,10 @@
 <%# locals: (project:, app:, domains:, modal_id:) -%>
-
 <div id="domains">
   <% if domains.any? %>
-    <div class="card bg-elevated divide-y divide-border">
+    <div class="border-t border-border">
       <%= render partial: "projects/apps/domains/domain", collection: domains %>
     </div>
   <% else %>
-    <%= empty_state(
-        title: "No domains configured",
-        body: "Add a custom domain to access your app."
-      ) do %>
-      <%= config_modal_trigger "+ Add Domain", modal_id: modal_id %>
-    <% end %>
+    <%= empty_state(title: "No domains yet", body: "Add one to reach the app from the web.", icon: :globe) %>
   <% end %>
 </div>

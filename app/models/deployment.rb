@@ -32,6 +32,14 @@ class Deployment < ApplicationRecord
     sha&.first(7)
   end
 
+  def commit_title
+    commit_message&.lines&.first&.strip
+  end
+
+  def in_progress?
+    pending? || deploying?
+  end
+
   def finished?
     finished_at.present?
   end

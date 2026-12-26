@@ -1,19 +1,20 @@
-<div class="w-full">
-  <div class="flex justify-start">
-    <%= button "Create New App", href: new_project_app_path(@project), variant: :ghost, size: :sm %>
-  </div>
-</div>
-<div class="grid grid-cols-1 gap-4 pt-4 md:grid-cols-3">
-  <% @apps.each do |app| %>
-    <%= link_to project_app_deployments_path(@project, app) do %>
-      <div class="flex h-full rounded-md shadow-lg hover:shadow-xl card bg-elevated">
-        <div class="flex-grow card-body">
-          <h2 class="text-lg font-bold card-title"><%= app.name %></h2>
-          <% if app.github_repo.present? %>
-            <span class="text-xs text-text-muted"><%= app.github_repo.repo %></span>
-          <% end %>
-        </div>
-      </div>
+<% @title = "#{@project.name} apps" %>
+
+<%= page_header(title: "Apps", subtitle: link_to(@project.name, project_path(@project), class: "hover:text-text-primary hover:underline")) do %>
+  <%= button "New app", href: new_project_app_path(@project), icon: :plus %>
+<% end %>
+
+<div class="page-body">
+  <div class="border-t border-border">
+    <% @apps.each do |app| %>
+      <%= link_to project_app_deployments_path(@project, app), class: "row" do %>
+        <%= status_icon(app.health) %>
+        <span class="row-main">
+          <span class="row-title"><%= app.name %></span>
+          <span class="row-detail"><%= app.github_repo&.repo %></span>
+        </span>
+      <% end %>
     <% end %>
-  <% end %>
+  </div>
+  <%= render "shared/pagination", pagy: @pagy %>
 </div>

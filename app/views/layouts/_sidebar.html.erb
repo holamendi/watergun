@@ -1,0 +1,32 @@
+<div class="sidebar">
+  <div class="flex flex-col gap-2">
+    <%= link_to root_path, class: "brand" do %>
+      <%= logo %> Watergun
+    <% end %>
+    <%= render "layouts/server_menu", id: "sidebar_servers" %>
+  </div>
+
+  <nav aria-label="Main">
+    <%= nav_item "Home", root_path, icon: :home, current: controller_name == "homes" %>
+    <%= nav_item "Services", services_path, icon: :database, current: controller_path == "services" %>
+    <%= nav_item "Activity", operations_path, icon: :activity, current: controller_name == "operations" %>
+    <%= nav_item "Settings", account_path, icon: :settings, current: controller_path == "accounts/settings" %>
+  </nav>
+
+  <nav aria-label="Projects">
+    <div class="nav-heading">
+      <%= link_to "Projects", projects_path, class: "hover:text-text-primary" %>
+      <%= icon_button(label: "New project", icon: :plus, data: {controller: "dialog-trigger", action: "dialog-trigger#open", dialog_trigger_target_value: "new_project_modal"}) if Current.server %>
+    </div>
+    <% navigation_projects.each do |project| %>
+      <%= nav_item project.name, project_path(project), icon: :app, current: @project == project,
+          trailing: project.failing? ? status_icon(:failed, size: 15, label: "Has a failed app") : tag.span(project.kept_apps.size, class: "nav-item-meta") %>
+    <% end %>
+  </nav>
+
+  <button type="button" class="nav-item mt-auto text-text-secondary" data-controller="dialog-trigger" data-action="dialog-trigger#open" data-dialog-trigger-target-value="search">
+    <%= icon(:search, size: 17) %>
+    <span class="nav-item-label">Search</span>
+    <kbd class="kbd" data-shortcut-hint>Ctrl K</kbd>
+  </button>
+</div>

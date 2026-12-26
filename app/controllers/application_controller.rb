@@ -15,6 +15,11 @@ class ApplicationController < ActionController::Base
     Current.source = :web
   end
 
+  # Home explains what to do until a server is set up.
+  def require_server
+    redirect_to root_path unless Current.server
+  end
+
   def not_found!
     raise ActiveRecord::RecordNotFound
   end

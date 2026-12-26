@@ -1,0 +1,46 @@
+<% @title = "Home" %>
+
+<% if Current.server.nil? %>
+  <%= page_header(title: "Home") %>
+  <div class="page-body">
+    <%= empty_state(title: "No server connected", body: "Watergun shows your apps here once a server is set up.", icon: :server) %>
+  </div>
+<% else %>
+  <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+  <%= turbo_stream_from Current.server, :apps %>
+
+  <%= page_header(title: "Home") do %>
+    <%= button "New app", href: new_app_path, icon: :plus, data: {turbo_frame: "new_app"}, class: "max-md:hidden" %>
+  <% end %>
+
+  <div class="page-body">
+    <% if @overview.failed.any? %>
+      <div class="flex flex-col gap-3">
+        <% @overview.failed.each do |row| %>
+          <%= render "projects/apps/failure", app: row.app %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= render "homes/server", server: Current.server, check: Current.server.latest_check if Current.server.latest_check %>
+
+    <% if @overview.rows.empty? %>
+      <%= empty_state(title: "No apps yet", body: "Pick a GitHub repository and Watergun builds and runs it.", icon: :app) do %>
+        <%= button "New app", href: new_app_path, data: {turbo_frame: "new_app"} %>
+      <% end %>
+    <% elsif @overview.others.any? %>
+      <section>
+        <%= section_header(@overview.failed.any? ? "Other apps" : "Apps", count: @overview.others.size, ruled: true) %>
+        <%= render partial: "projects/apps/app", collection: @overview.others, as: :row, locals: {show_project: true} %>
+      </section>
+    <% end %>
+
+    <%# The sidebar lists projects on wider screens. %>
+    <section class="md:hidden">
+      <%= section_header("Projects", count: navigation_projects.size, ruled: true) do %>
+        <%= modal_trigger "New project", modal_id: "new_project_modal", variant: :ghost, size: :sm %>
+      <% end %>
+      <%= render partial: "projects/project", collection: navigation_projects %>
+    </section>
+  </div>
+<% end %>

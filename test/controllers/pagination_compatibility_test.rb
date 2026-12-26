@@ -41,8 +41,8 @@ class PaginationCompatibilityTest < ActionDispatch::IntegrationTest
     sign_in users(:bobby)
     get operations_url
     assert_response :success
-    assert_select ".join a[href*='page=5']", count: 1
-    assert_select ".join a[href*='page=6']", count: 0
+    assert_select ".pagination a[href*='page=5']", count: 1
+    assert_select ".pagination a[href*='page=6']", count: 0
   end
 
   test "operation pagination retains custom buttons and query links" do
@@ -52,10 +52,10 @@ class PaginationCompatibilityTest < ActionDispatch::IntegrationTest
     get operations_url
     assert_response :success
     assert_select "a[aria-label='Next page'][href*='page=2']"
-    assert_select ".join .btn-active", text: "1"
+    assert_select ".pagination [aria-current='page']", text: "1"
     get operations_url(page: 2)
     assert_response :success
     assert_select "a[aria-label='Previous page'][href*='page=1']"
-    assert_select ".join .btn-active", text: "2"
+    assert_select ".pagination [aria-current='page']", text: "2"
   end
 end

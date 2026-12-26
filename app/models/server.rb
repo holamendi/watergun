@@ -11,6 +11,7 @@ class Server < ApplicationRecord
 
   has_many :apps, dependent: :destroy
   has_many :checks, class_name: "ServerCheck", dependent: :delete_all
+  has_one :latest_check, -> { recent(:timestamp) }, class_name: "ServerCheck"
   has_many :containers, dependent: :destroy
   has_many :operations, dependent: :destroy
   has_many :projects, dependent: :destroy
@@ -22,7 +23,7 @@ class Server < ApplicationRecord
   after_create :create_ssh_key!
 
   def available_dokku_builders
-    return DOKKU_BUILDERS if cpu_type.include?("x86")
+    return DOKKU_BUILDERS unless arm64?
 
     DOKKU_BUILDERS.except("herokuish")
   end

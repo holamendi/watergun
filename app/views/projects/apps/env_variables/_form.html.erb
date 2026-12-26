@@ -1,20 +1,11 @@
-<%= form_with model: [env_variable.project, env_variable.app, env_variable], class: "space-y-4", data: { turbo_frame: "env_variable_form" } do |form| %>
-  <fieldset class="fieldset">
-    <legend class="fieldset-legend">Name</legend>
-    <%= form.text_field :name,
-        class: "input w-full font-mono",
-        placeholder: "MY_VARIABLE",
-        readonly: form.object.persisted?,
-        autofocus: form.object.new_record? %>
-    <%= error_messages_for(form.object, :name) %>
-  </fieldset>
-  <fieldset class="fieldset">
-    <legend class="fieldset-legend">Value</legend>
-    <%= form.text_field :value,
-        class: "input w-full font-mono",
-        placeholder: "value",
-        autofocus: form.object.persisted? %>
-    <%= error_messages_for(form.object, :value) %>
-  </fieldset>
-  <%= config_modal_footer submit: "Save" %>
+<%# locals: (env_variable:) -%>
+<%= form_with model: [env_variable.project, env_variable.app, env_variable], class: "flex flex-col gap-5", data: {turbo_frame: "env_variable_form"} do |form| %>
+  <%= form_field(form, :name, label: "Name") do |field| %>
+    <%= form.text_field :name, class: "input input-mono", placeholder: "MAIL_FROM", autocomplete: "off", autocapitalize: "characters", spellcheck: false,
+        readonly: form.object.persisted?, autofocus: form.object.new_record?, **field %>
+  <% end %>
+  <%= form_field(form, :value, label: "Value") do |field| %>
+    <%= form.text_field :value, class: "input input-mono", autocomplete: "off", autocapitalize: "off", spellcheck: false, autofocus: form.object.persisted?, **field %>
+  <% end %>
+  <%= modal_footer(submit: form.object.persisted? ? "Save" : "Add variable") %>
 <% end %>

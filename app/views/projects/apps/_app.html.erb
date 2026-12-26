@@ -1,18 +1,22 @@
-<%= link_to project_app_deployments_path(app.project, app),
-    class: "resource-item",
-    id: dom_id(app) do %>
-  <div class="resource-item-left">
-    <div>
-      <div class="resource-name"><%= app.name %></div>
-      <div class="resource-meta">
-        <% if app.github_repo.present? %>
-          <%= app.github_repo.repo %> · <%= app.github_repo.branch %>
-        <% end %>
-      </div>
-    </div>
-  </div>
-  <div class="resource-item-right">
-    <%= status_badge(app.status) %>
-    <span class="arrow-icon">›</span>
-  </div>
+<%# locals: (row:, show_project: false) -%>
+<% app = row.app %>
+<% deployment = row.latest_deployment %>
+<%= link_to project_app_deployments_path(app.project, app), id: dom_id(app), class: "row" do %>
+  <%= status_icon(row.health) %>
+  <span class="row-main">
+    <span class="row-title"><%= app.name %></span>
+    <span class="row-detail"><%= deployment&.commit_title || app.github_repo&.repo || "No repository connected" %></span>
+  </span>
+  <span class="row-project"><%= app.project.name if show_project %></span>
+  <%= sparkline(row.cpu, label: "CPU over 24 hours") %>
+  <span class="row-figure"><%= number_to_human_size(row.memory_bytes, precision: 3) if row.memory_bytes %></span>
+  <span class="row-time">
+    <% if row.health == :deploying %>
+      <%= (app.temporary_status? ? app.status : "deploying").humanize %>
+    <% elsif deployment %>
+      <%= short_time_ago(deployment.finished_at || deployment.created_at) %>
+    <% else %>
+      Not deployed
+    <% end %>
+  </span>
 <% end %>

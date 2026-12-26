@@ -1,0 +1,10 @@
+<%# locals: (id:) -%>
+<% servers = Current.account.servers.order(:name) %>
+<% if servers.many? %>
+  <% trigger = safe_join([icon(:server), tag.span(Current.server.name, class: "nav-item-label"), icon(:chevron_down, size: 14)]) %>
+  <%= row_actions(id: id, label: "Server: #{Current.server.name}. Change server", trigger: trigger) do %>
+    <% servers.each do |server| %>
+      <%= menu_item server.name, href: select_server_path(server), method: :post, aria: {current: (true if server == Current.server)} %>
+    <% end %>
+  <% end %>
+<% end %>

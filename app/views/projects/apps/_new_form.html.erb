@@ -1,0 +1,33 @@
+<%# locals: (create_app:, url:, projects: nil, dialog: false) -%>
+<% if Current.account.github_installation.blank? %>
+  <%= empty_state(title: "Connect GitHub first", body: "Watergun builds apps from your GitHub repositories.", icon: :git) do %>
+    <%= button "Open settings", href: account_path, data: {turbo_frame: "_top"} %>
+  <% end %>
+<% elsif projects&.none? %>
+  <%= empty_state(title: "Create a project first", body: "Every app belongs to a project.", icon: :app) do %>
+    <%= button "Go to projects", href: projects_path, data: {turbo_frame: "_top"} %>
+  <% end %>
+<% else %>
+  <%= form_with model: create_app, scope: :create_app, url: url, method: :post, class: "flex flex-col gap-5" do |form| %>
+    <%= form_field(form, :repo, label: "Repository") do |field| %>
+      <%= form.text_field :repo, class: "input input-mono", placeholder: "owner/repo", autocomplete: "off", autocapitalize: "off", spellcheck: false, autofocus: true, **field %>
+    <% end %>
+    <%= form_field(form, :branch, label: "Branch") do |field| %>
+      <%= form.text_field :branch, class: "input input-mono", placeholder: "main", autocomplete: "off", autocapitalize: "off", spellcheck: false, **field %>
+    <% end %>
+    <% if projects %>
+      <%= form_field(form, :project_id, label: "Project") do |field| %>
+        <%= form.select :project_id, options_from_collection_for_select(projects, :id, :name, create_app.project&.id), {}, class: "input", **field %>
+      <% end %>
+    <% end %>
+    <%= check_field(form, :webhook_deploy, label: "Deploy on every push", hint: "Each push to the branch builds and releases the app.") %>
+    <div class="modal-footer">
+      <% if dialog %>
+        <%= button "Cancel", variant: :secondary, data: {action: "dialog#close"} %>
+      <% else %>
+        <%= button "Cancel", href: (projects ? root_path : project_path(create_app.project)), variant: :secondary %>
+      <% end %>
+      <%= submit_button "Create app" %>
+    </div>
+  <% end %>
+<% end %>

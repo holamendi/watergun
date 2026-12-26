@@ -4,9 +4,7 @@ class ToastPartialTest < ActionView::TestCase
   test "renders success toast with message" do
     render partial: "shared/toast", locals: {message: "App created", type: :success, title: nil, link_text: nil, link_url: nil}
 
-    assert_select ".toast-notification.toast-success"
-    assert_select ".toast-accent"
-    assert_select ".toast-progress"
+    assert_select ".toast.toast-success"
     assert_select "p", text: "App created"
     assert_select ".toast-link", count: 0
     assert_select "button[data-ui-component='icon-button'][data-action='click->notification#hide']"
@@ -15,21 +13,19 @@ class ToastPartialTest < ActionView::TestCase
   test "renders notice toast" do
     render partial: "shared/toast", locals: {message: "Setting saved", type: :notice, title: nil, link_text: nil, link_url: nil}
 
-    assert_select ".toast-notification.toast-notice"
-    assert_select ".toast-accent"
+    assert_select ".toast.toast-notice"
   end
 
   test "renders error toast" do
     render partial: "shared/toast", locals: {message: "Something failed", type: :error, title: nil, link_text: nil, link_url: nil}
 
-    assert_select ".toast-notification.toast-error"
-    assert_select ".toast-accent"
+    assert_select ".toast.toast-error"
   end
 
   test "renders unknown type as info" do
     render partial: "shared/toast", locals: {message: "Info message", type: :other, title: nil, link_text: nil, link_url: nil}
 
-    assert_select ".toast-notification.toast-info"
+    assert_select ".toast.toast-info"
   end
 
   test "renders title when present" do

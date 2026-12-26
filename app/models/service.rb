@@ -6,6 +6,11 @@ class Service < ApplicationRecord
 
   TEMPORARY_STATUSES = %i[pending deleting restarting stopping].freeze
 
+  TYPE_NAMES = {
+    "clickhouse" => "ClickHouse", "mariadb" => "MariaDB", "meilisearch" => "Meilisearch", "mongo" => "MongoDB",
+    "mysql" => "MySQL", "postgres" => "Postgres", "rabbitmq" => "RabbitMQ"
+  }.freeze
+
   belongs_to :account, default: -> { server.account }
   belongs_to :server
   belongs_to :project, touch: true
@@ -25,8 +30,11 @@ class Service < ApplicationRecord
 
   after_update_commit do
     broadcast_replace_later_to self, target: dom_id(self, :header), partial: "projects/services/header", locals: {service: self}
-    broadcast_replace_later_to self, target: dom_id(self, :form), partial: "projects/services/form", locals: {service: self}
-    broadcast_replace_later_to project, target: dom_id(self), partial: "projects/services/service", locals: {service: self}
+    broadcast_refresh_later_to project
+  end
+
+  def type_name
+    TYPE_NAMES.fetch(service_type.to_s) { service_type.to_s.titleize }
   end
 
   def temporary_status?

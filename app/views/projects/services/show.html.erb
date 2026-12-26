@@ -1,74 +1,32 @@
-<%= render "projects/services/header", service: @service, active_tab: :overview %>
+<%= render "projects/services/masthead", service: @service, active_tab: :overview %>
 
-<div class="page-shell py-6">
-  <%= page_header(
-      title: @service.name,
-      subtitle: "#{@service.service_type.to_s.titleize} service"
+<div class="page-body">
+  <% running = @service.containers.any?(&:running?) %>
+  <%= fact_list(
+      "Status" => (running ? status_badge(:running) : status_badge(@service.active? ? :unknown : @service.status)),
+      "Type" => @service.type_name,
+      "Version" => @service.version.presence || "latest"
     ) %>
 
-  <% container = @service.containers.find(&:running?) %>
-  <div class="service-info-grid">
-    <div class="service-info-card">
-      <div class="service-info-label">Status</div>
-      <div>
-        <% if container %>
-          <%= status_badge(:running) %>
-        <% else %>
-          <%= status_badge(@service.active? ? :unknown : @service.status) %>
-        <% end %>
-      </div>
-    </div>
-    <div class="service-info-card">
-      <div class="service-info-label">Type</div>
-      <div class="service-info-value"><%= @service.service_type.to_s.titleize %></div>
-    </div>
-    <div class="service-info-card">
-      <div class="service-info-label">Version</div>
-      <div class="service-info-value mono"><%= @service.version.presence || "latest" %></div>
-    </div>
-    <div class="service-info-card">
-      <div class="service-info-label">Linked Apps</div>
-      <div class="service-info-value"><%= @linked_apps.size %></div>
-    </div>
-  </div>
-
   <% if @service.dsn.present? %>
-    <div class="section-label">Connection String</div>
-    <div class="dsn-box">
-      <span class="overflow-hidden text-ellipsis"><%= @service.dsn %></span>
-      <%= button nil,
-          variant: :secondary,
-          size: :xs,
-          type: :button,
-          data: {
-            controller: "clipboard",
-            clipboard_text: @service.dsn,
-            action: "clipboard#copy"
-          } do %>
-        <span data-clipboard-target="icon">Copy</span>
-      <% end %>
-    </div>
+    <section>
+      <%= section_header("Connection") %>
+      <%= copy_field(label: "connection string", value: @service.dsn) %>
+    </section>
   <% end %>
 
-  <div class="flex items-center justify-between mb-3">
-    <div class="section-label mb-0">Linked Apps</div>
-  </div>
-
-  <% if @linked_apps.any? %>
-    <div class="linked-apps-list">
+  <section>
+    <%= section_header("Linked apps", count: @linked_apps.size, ruled: true) %>
+    <% if @linked_apps.any? %>
       <% @linked_apps.each do |app| %>
-        <div class="linked-app-item">
-          <div>
-            <div class="linked-app-name"><%= app.name %></div>
-          </div>
-          <%= button "View",
-              href: project_app_deployments_path(@project, app),
-              variant: :ghost,
-              size: :xs %>
-        </div>
+        <%= link_to project_app_deployments_path(@project, app), class: "row row-compact" do %>
+          <%= status_icon(app.health) %>
+          <span class="row-title row-main"><%= app.name %></span>
+          <%= icon(:chevron_right, size: 14, class: "text-text-secondary") %>
+        <% end %>
       <% end %>
-    </div>
-  <% else %>
-    <%= empty_state(title: "No apps linked to this service.") %>
-  <% end %>
+    <% else %>
+      <div class="pt-4"><%= empty_state(title: "No app uses this service") %></div>
+    <% end %>
+  </section>
 </div>

@@ -3,10 +3,13 @@ Rails.application.routes.draw do
 
   get "up", to: "rails/health#show", as: :rails_health_check
 
-  root "projects#index"
+  root "homes#show"
 
   get "login", to: "sessions#new", as: :login
   delete "logout", to: "sessions#destroy", as: :logout
+
+  # Every UI component in every state. See docs/design-system/README.md.
+  get "design-system", to: "design_systems#show", as: :design_system if Rails.env.local?
 
   resource :session, only: %i[new create destroy]
 
@@ -23,6 +26,9 @@ Rails.application.routes.draw do
       get :memory_chart
     end
   end
+
+  resources :apps, only: %i[new create]
+  resources :services, only: :index
 
   resources :projects do
     scope module: :projects do

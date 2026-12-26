@@ -1,0 +1,11 @@
+<%# locals: (service:, active_tab: nil) -%>
+<%= turbo_stream_from service %>
+<% @title ||= service.name %>
+
+<%= render "projects/services/header", service: service %>
+<%= tab_nav([
+    ["Overview", project_service_path(service.project, service), active_tab == :overview],
+    ["Logs", project_service_log_streams_path(service.project, service), active_tab == :logs, {data: {turbo_prefetch: false}}],
+    ["Metrics", project_service_metrics_path(service.project, service), active_tab == :metrics],
+    ["Settings", edit_project_service_path(service.project, service), active_tab == :settings]
+  ], label: "Service") %>

@@ -15,8 +15,8 @@ class Projects::Apps::EnvVariablesControllerTest < ActionDispatch::IntegrationTe
     assert_select "[data-controller='row-actions'] button[aria-haspopup='menu']"
     assert_select "button[role='menuitem'][data-action='secret-field#toggle']", text: "Reveal value"
     assert_select "button[role='menuitem'][data-action='clipboard#copy']", text: "Copy value"
-    assert_select "a[role='menuitem'][data-turbo-frame='env_variable_form']", text: "Edit Variable"
-    assert_select "a[role='menuitem'][data-turbo-method='delete'][data-turbo-confirm]", text: "Delete Variable"
+    assert_select "a[role='menuitem'][data-turbo-frame='env_variable_form']", text: "Edit"
+    assert_select "a[role='menuitem'][data-turbo-method='delete'][data-turbo-confirm]", text: "Delete"
     assert_select "[data-clipboard-target='status'][role='status']"
   end
 
@@ -25,8 +25,8 @@ class Projects::Apps::EnvVariablesControllerTest < ActionDispatch::IntegrationTe
       get project_app_env_variables_path(@project, @app)
 
       assert_response :success
-      assert_select "h1", text: "Environment Variables"
-      assert_select "nav[aria-label='Settings navigation']"
+      assert_select "h2", text: "Variables"
+      assert_select "nav[aria-label='Settings']"
       assert_select "[data-ui-component='page-header']"
       assert_select "a[data-ui-component='button'][data-turbo-frame='env_variable_form']"
       assert_select "#env_variables_section"

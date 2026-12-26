@@ -1,10 +1,11 @@
+<%# locals: (title:, description:, actions: nil) -%>
 <section class="danger-zone" data-ui-component="danger-zone">
-  <div class="danger-zone-header"><%= title %></div>
-  <div class="danger-zone-desc"><%= description %></div>
+  <div class="min-w-0 flex-1">
+    <h2 class="section-title"><%= title %></h2>
+    <p class="section-subtitle"><%= description %></p>
+  </div>
 
   <% if actions.present? %>
-    <div class="flex items-center gap-2">
-      <%= actions %>
-    </div>
+    <div class="actions"><%= actions %></div>
   <% end %>
 </section>

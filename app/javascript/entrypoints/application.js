@@ -26,6 +26,11 @@ Turbo.StreamActions.close_dialog = function () {
   const dialog = document.getElementById(this.getAttribute('target'))
   if (dialog) dialog.close()
 }
+
+// A live refresh redraws the page. Leave alone what a person is in the middle of.
+document.addEventListener('turbo:before-morph-element', (event) => {
+  if (event.target.matches('#toasts, dialog[open], [popover]:popover-open')) event.preventDefault()
+})
 //
 // import ActiveStorage from '@rails/activestorage'
 // ActiveStorage.start()
@@ -51,4 +56,21 @@ const controllers = import.meta.glob('~/controllers/*_controller.js', { eager: t
 registerControllers(application, controllers)
 
 
+import Chartkick from "chartkick"
+import { Chart } from "chart.js"
 import "chartkick/chart.js"
+
+// Charts take their colours from the same tokens as everything else.
+const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
+const themeCharts = () => {
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim()
+  Chart.defaults.color = token('text-secondary')
+  Chart.defaults.borderColor = token('border')
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif'
+  Chartkick.options = { colors: [token('accent'), token('success'), token('warning'), token('error'), token('text-secondary')], points: false }
+}
+themeCharts()
+darkMode.addEventListener('change', () => {
+  themeCharts()
+  Chartkick.eachChart((chart) => chart.redraw())
+})

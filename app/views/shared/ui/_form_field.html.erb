@@ -1,0 +1,11 @@
+<%# locals: (id:, label:, control:, hint: nil, errors: []) -%>
+<div class="field" data-ui-component="form-field">
+  <label class="field-label" for="<%= id %>"><%= label %></label>
+  <%= control %>
+  <% if errors.any? %>
+    <p class="field-error" id="<%= id %>_error"><%= errors.to_sentence %></p>
+  <% end %>
+  <% if hint %>
+    <p class="field-hint" id="<%= id %>_hint"><%= hint %></p>
+  <% end %>
+</div>

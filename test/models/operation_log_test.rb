@@ -46,4 +46,20 @@ class OperationLogTest < ActiveSupport::TestCase
     assert_equal "", @log.reload.to_s
     assert_equal "", @log.text_output
   end
+
+  test "failure_line is the last line of the failed command that mentions an error" do
+    build = Ssh::Command.new("dokku ps:rebuild shop")
+    build.start
+    build.append_output(:stdout, "Building\n\e[31mError: no such file\e[0m\ncleaning up\n")
+    build.finish(1)
+    @log.update!(ssh_commands: [build])
+
+    assert_equal "Error: no such file", @log.reload.failure_line
+  end
+
+  test "failure_line is nil when every command succeeded" do
+    @log.update!(ssh_commands: [])
+
+    assert_nil @log.failure_line
+  end
 end

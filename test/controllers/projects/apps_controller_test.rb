@@ -15,7 +15,7 @@ class Projects::AppsControllerTest < ActionDispatch::IntegrationTest
       get project_apps_path(@project)
 
       assert_response :success
-      assert_select "a[href='#{new_project_app_path(@project)}']", text: "Create New App"
+      assert_select "a[href='#{new_project_app_path(@project)}']", text: "New app"
       assert_select "a[href='#{project_app_deployments_path(@project, @app)}']"
     end
   end

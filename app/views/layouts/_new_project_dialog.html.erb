@@ -1,0 +1,5 @@
+<% if Current.server %>
+  <%= modal(id: "new_project_modal", title: "New project") do %>
+    <%= render "projects/form", project: Project.new %>
+  <% end %>
+<% end %>

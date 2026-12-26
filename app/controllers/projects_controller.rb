@@ -1,20 +1,22 @@
 class ProjectsController < ApplicationController
+  before_action :require_server, only: [:index, :create]
   before_action :set_project, only: [:show, :edit, :update, :destroy]
+
   def index
-    @projects = Current.server.projects.kept.includes(:apps, :services)
+    @projects = Project.for_navigation(Current.server)
     @project = Current.account.projects.new(server: Current.server)
   end
 
   def show
-    @apps = @project.apps.kept.includes(:github_repo, :containers)
-    @services = @project.services.kept.includes(:linked_apps)
+    @overview = App::Overview.new(@project.apps)
+    @services = @project.services.kept.includes(:project, :linked_apps, :containers).order(:name)
   end
 
   def create
     @project = Current.account.projects.new(server: Current.server, **project_params)
 
     if @project.save
-      redirect_to @project, notice: "Project created."
+      redirect_to @project, notice: "Project created"
     else
       render turbo_stream: turbo_stream.replace(
         "project_form",

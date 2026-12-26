@@ -1,17 +1,10 @@
-<%= turbo_frame_tag :profile_settings do %>
-  <%= form_with model: user, url: account_profile_path, method: :patch, class: "space-y-4" do |form| %>
-    <fieldset class="fieldset">
-      <legend class="fieldset-legend">Name</legend>
-      <%= form.text_field :name, class: "input w-full" %>
-    </fieldset>
-
-    <fieldset class="fieldset">
-      <legend class="fieldset-legend">Email</legend>
-      <%= form.email_field :email, class: "input w-full" %>
-    </fieldset>
-
-    <div class="form-card-footer -mx-5 -mb-5 mt-5">
-      <%= submit_button "Update Profile" %>
-    </div>
+<%# locals: (user:) -%>
+<%= form_with model: user, url: account_profile_path, method: :patch, class: "form-column", id: "profile_form" do |form| %>
+  <%= form_field(form, :name, label: "Name") do |field| %>
+    <%= form.text_field :name, class: "input", autocomplete: "name", **field %>
   <% end %>
+  <%= form_field(form, :email, label: "Email", hint: "You sign in with this. It can't be changed here.") do |field| %>
+    <%= form.email_field :email, class: "input", readonly: true, **field %>
+  <% end %>
+  <div class="actions"><%= submit_button "Save" %></div>
 <% end %>

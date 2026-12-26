@@ -18,7 +18,7 @@ class LogsHelperTest < ActionView::TestCase
   test "ansi_to_html converts ANSI colors to styled spans" do
     html = ansi_to_html("\e[31mfailed\e[0m")
 
-    assert_equal "<span style='color: #f38ba8; '>failed</b></span>", html
+    assert_equal "<span style='color: var(--color-error); '>failed</b></span>", html
     assert_predicate html, :html_safe?
   end
 

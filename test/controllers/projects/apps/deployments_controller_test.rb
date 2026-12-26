@@ -21,17 +21,17 @@ class Projects::Apps::DeploymentsControllerTest < ActionDispatch::IntegrationTes
       assert_response :success
       assert_select "[data-ui-component='page-header']"
       assert_select "a[href='#{project_app_deployment_path(@project, @app, deployment)}']"
-      assert_select "form[action='#{project_app_deployments_path(@project, @app)}'] button", text: "Deploy Now"
+      assert_select "form[action='#{project_app_deployments_path(@project, @app)}'] button", text: "Deploy"
     end
 
-    test "renders connect repository empty state when app has no github repo" do
+    test "explains why an app without a github repo cannot be deployed" do
       app = apps(:domain_test_app)
 
       get project_app_deployments_path(app.project, app)
 
       assert_response :success
       assert_select "[data-ui-component='empty-state']"
-      assert_select "a[data-ui-component='button'][href='#{new_project_app_github_repo_path(app.project, app)}']", text: "Connect Repository"
+      assert_select "form[action='#{project_app_deployments_path(app.project, app)}']", count: 0
     end
   end
 

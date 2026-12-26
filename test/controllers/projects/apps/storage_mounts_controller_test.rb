@@ -23,8 +23,8 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
       get project_app_storage_mounts_path(@project, @app)
 
       assert_response :success
-      assert_select "h1", text: "Storage"
-      assert_select "nav[aria-label='Settings navigation']"
+      assert_select "h2", text: "Storage"
+      assert_select "nav[aria-label='Settings']"
       assert_select "[data-ui-component='page-header']"
       assert_select "button[data-ui-component='modal-trigger']"
       assert_select "#storage_mounts"
@@ -176,7 +176,7 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
     assert_select "input[type='checkbox'][name='storage_mount[restart]']", count: 10
     assert_select "input[type='checkbox'][name='storage_mount[restart]'][checked]", count: 0
     assert_select "label", text: "Restart app", count: 10
-    assert_select "label.restart-option", text: "Restart app", count: 10
+    assert_select "label.check-field", text: "Restart app", count: 10
     assert_select "[data-turbo-confirm]", count: 0
     ["Storage mounts persist", "hides existing image contents", "automatically restarts", "For non-root Dockerfile", "Adding storage restarts", "Data is retained. Retry", "Detached; backing data retained", "Add mount and restart"].each do |text|
       assert_not_includes response.body, text
@@ -198,15 +198,15 @@ class Projects::Apps::StorageMountsControllerTest < ActionDispatch::IntegrationT
       assert_select ".storage-host-path[title=?]", mount.host_path
       assert_select ".storage-ownership", text: "UID:GID 1000:1000"
       assert_select ".badge-warning", text: "Restart pending"
-      assert_select ".action-dropdown", count: 1
+      assert_select ".row-actions", count: 1
       assert_select "button[data-controller='dialog-trigger']", count: 2
     end
     ["resume", "detach"].each do |action|
       assert_select "dialog##{dom_id(mount, "#{action}_modal")}" do
         assert_select ".storage-dialog-target", text: mount.container_path
         assert_select "input[type='checkbox'][name='storage_mount[restart]']:not([checked])", count: 1
-        assert_select ".storage-dialog-footer button[type='submit']", count: 1
-        assert_select ".storage-dialog-footer button[data-action='dialog#close']", text: "Cancel"
+        assert_select ".modal-footer button[type='submit']", count: 1
+        assert_select ".modal-footer button[data-action='dialog#close']", text: "Cancel"
       end
     end
     ids = css_select("[id]").map { |element| element["id"] }
