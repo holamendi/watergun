@@ -1,0 +1,17 @@
+<%= turbo_frame_tag :repositories, target: "_top" do %>
+  <% if @repositories.nil? %>
+    <p class="mb-3 text-text-secondary">GitHub didn't answer, so the list is missing. You can still type the name.</p>
+  <% end %>
+  <div class="choice-grid">
+    <% Array(@repositories).each do |repository| %>
+      <%= link_to new_project_app_path(@project, repo: repository.full_name, branch: repository.default_branch), class: "choice" do %>
+        <span class="truncate font-medium"><%= repository.full_name %></span>
+        <span class="text-xs text-text-secondary"><%= repository.pushed_at ? safe_join(["Pushed ", short_time_ago(repository.pushed_at)]) : "Empty" %></span>
+      <% end %>
+    <% end %>
+    <%= link_to new_project_app_path(@project), class: "choice" do %>
+      <span class="font-medium">Another repository</span>
+      <span class="text-xs text-text-secondary">Type owner/repo</span>
+    <% end %>
+  </div>
+<% end %>

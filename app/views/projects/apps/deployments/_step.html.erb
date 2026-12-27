@@ -1,0 +1,7 @@
+<%# locals: (deployment:, step:, started_at:) -%>
+<section class="deploy-step" id="<%= dom_id(deployment, "step_#{step.index}") %>">
+  <%= render "projects/apps/deployments/step_header", deployment: deployment, step: step, started_at: started_at %>
+  <div id="<%= dom_id(deployment, "step_#{step.index}_lines") %>">
+    <%= render "projects/apps/deployments/lines", deployment: deployment, step: step, started_at: started_at %>
+  </div>
+</section>

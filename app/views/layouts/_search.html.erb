@@ -5,7 +5,7 @@
   <div class="search-results" id="search_results" role="listbox" aria-label="Results">
     <% navigation_projects.each do |project| %>
       <% project.kept_apps.each do |app| %>
-        <%= render "layouts/search_result", id: dom_id(app, :result), name: app.name, detail: project.name, path: project_app_deployments_path(project, app), mark: status_icon(app.health) %>
+        <%= render "layouts/search_result", id: dom_id(app, :result), name: app.name, detail: project.name, path: project_app_path(project, app), mark: status_icon(app.health) %>
       <% end %>
       <% project.kept_services.each do |service| %>
         <%= render "layouts/search_result", id: dom_id(service, :result), name: service.name, detail: "#{service.type_name} in #{project.name}", path: project_service_path(project, service), mark: icon(:database, size: 18) %>

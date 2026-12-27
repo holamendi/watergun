@@ -99,7 +99,7 @@ with sync_playwright() as p:
             check(page.locator('.settings-section').count() == 2, f'{width} Service: Name and Delete sections')
             check(page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{width} Service: no overflow')
             nav = page.get_by_role('navigation', name='Service', exact=True)
-            check(nav.locator('a').count() == 4, f'{width} Service: all four tabs retained')
+            check(nav.locator("a").count() == 3, f"{width} Service: all three tabs shown")
             check(nav.locator('a[aria-current="page"]').evaluate('(e)=>{const r=e.getBoundingClientRect(),n=e.closest("nav").getBoundingClientRect();return r.left>=n.left && r.right<=n.right && r.top>=n.top && r.bottom<=n.bottom+1}'), f'{width} Service: active Settings tab visible without horizontal scrolling')
             save = form.get_by_role('button', name='Save', exact=True)
             check(save.bounding_box()['height'] == control, f'{width} Service: scoped Save geometry')

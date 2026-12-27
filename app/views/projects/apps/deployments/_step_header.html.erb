@@ -1,0 +1,6 @@
+<%# locals: (deployment:, step:, started_at:) -%>
+<h2 class="deploy-step-header" id="<%= dom_id(deployment, "step_#{step.index}_header") %>">
+  <%= status_icon(step.status, size: 15) %>
+  <span class="truncate"><%= step.name %></span>
+  <span class="deploy-step-time"><%= short_duration(step.duration) if step.duration && step.duration >= 0.5 %></span>
+</h2>

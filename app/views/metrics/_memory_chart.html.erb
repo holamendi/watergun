@@ -1,5 +1,5 @@
 <%= turbo_frame_tag :memory_chart do %>
-  <%= section_header("Memory", subtitle: "Last hour") %>
+  <h3 class="mb-3 text-xs text-text-secondary">Memory</h3>
   <% if data.any? %>
     <%= line_chart data, id: "memory-chart", height: "240px", suffix: " MiB", max: max, legend: (data.many? ? "bottom" : false) %>
   <% else %>

@@ -33,7 +33,7 @@ class Projects::ServicesControllerTest < ActionDispatch::IntegrationTest
       get project_service_path(@project, @service)
 
       assert_response :success
-      assert_select ".facts > div", text: /Status/ do
+      assert_select ".page-subtitle" do
         assert_select "span", text: "Unknown"
         assert_select ".text-error", count: 0
       end
@@ -46,7 +46,7 @@ class Projects::ServicesControllerTest < ActionDispatch::IntegrationTest
         get project_service_path(@project, @service)
 
         assert_response :success
-        assert_select ".facts > div", text: /Status/ do
+        assert_select ".page-subtitle" do
           assert_select "span", text: status.to_s.titleize
         end
       end
@@ -67,7 +67,7 @@ class Projects::ServicesControllerTest < ActionDispatch::IntegrationTest
       get project_service_path(@project, @service)
 
       assert_response :success
-      assert_select ".facts > div", text: /Status/ do
+      assert_select ".page-subtitle" do
         assert_select "span.text-success", text: "Running"
       end
     end
@@ -78,7 +78,6 @@ class Projects::ServicesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
 
       assert_select "a[href='#{project_service_path(@project, @service)}']"
-      assert_select "a[href='#{project_service_metrics_path(@project, @service)}']"
       assert_select "a[href='#{project_service_log_streams_path(@project, @service)}']"
     end
 
@@ -104,7 +103,7 @@ class Projects::ServicesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "nav[aria-label='Service']" do
         assert_select "a[aria-current='page']", text: "Settings"
-        assert_select "a", count: 4
+        assert_select "a", count: 3
       end
     end
 
@@ -181,12 +180,12 @@ class Projects::ServicesControllerTest < ActionDispatch::IntegrationTest
       ServiceLink.create!(app: @app, service: @service, env_variable: env_var)
     end
 
-    test "shows linked apps section" do
+    test "shows the apps that use it" do
       get project_service_path(@project, @service)
 
       assert_response :success
-      assert_select "body", /Linked apps/
-      assert_select "a[href='#{project_app_deployments_path(@project, @app)}']"
+      assert_select "section", /Used by.*DATABASE_URL/m
+      assert_select "a[href='#{project_app_path(@project, @app)}']"
     end
   end
 end

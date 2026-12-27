@@ -7,6 +7,7 @@ class App < ApplicationRecord
   has_secure_token :deploy_token, length: 32
 
   TEMPORARY_STATUSES = %w[deploying restarting scaling stopping].freeze
+  HEALTH_ORDER = %i[failed deploying not_deployed running].freeze
 
   belongs_to :account, default: -> { project.account }
   belongs_to :server, default: -> { project.server }
@@ -36,6 +37,7 @@ class App < ApplicationRecord
 
   after_update_commit do
     broadcast_replace_later_to self, target: dom_id(self, :header), partial: "projects/apps/header", locals: {app: self}
+    broadcast_refresh_later_to self, :overview
     broadcast_refresh_later_to project
     broadcast_refresh_later_to server, :apps
   end

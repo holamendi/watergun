@@ -27,11 +27,14 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :apps, only: %i[new create]
-  resources :services, only: :index
+  # Projects are the home page.
+  get "projects", to: redirect("/")
 
-  resources :projects do
+  resources :projects, except: %i[index new] do
     scope module: :projects do
+      resource :addition, only: :new
+      resources :repositories, only: :index
+
       resources :apps do
         scope module: :apps do
           resource :builder, only: %i[update]

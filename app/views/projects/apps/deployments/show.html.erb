@@ -1,26 +1,66 @@
+<% @title = "#{@deployment.name} on #{@app.name}" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from @deployment %>
-<%= render "projects/apps/masthead", app: @app, active_tab: :deployments %>
+<% log = @deployment.log %>
+<% locals = {deployment: @deployment, started_at: log.started_at} %>
 
-<div class="page-body">
-  <%= back_link "All deploys", project_app_deployments_path(@project, @app) %>
+<div class="deploy" data-controller="deploy-log" data-deploy-log-running-value="<%= @deployment.in_progress? %>">
+  <header class="deploy-header" data-ui-component="page-header">
+    <%= @deployment.in_progress? ? tag.span(spinner(size: 20), class: "text-warning") : status_icon(@deployment.status, size: 20) %>
+    <div class="deploy-title">
+      <h1><%= @deployment.name %></h1>
+      <p class="text-xs text-text-secondary">
+        <%= link_to @app.name, project_app_path(@project, @app), class: "font-medium text-text-primary hover:underline" %>
+        <span aria-hidden="true">·</span> <%= deployment_outcome(@deployment) %>
+        <span aria-hidden="true">·</span> <%= deployment_commit(@deployment) %>
+        <% if @deployment.error? && @app.deployment && @app.active? %>
+          <span aria-hidden="true">·</span> <%= @app.deployment.name %> is still running
+        <% end %>
+      </p>
+    </div>
+    <div class="actions">
+      <% if log.steps.any? %>
+        <%= button "Copy log", variant: :secondary, size: :sm, data: {action: "deploy-log#copy", deploy_log_target: "copy"} %>
+      <% end %>
+      <% if @deployment.finished? && @app.github_repo && !@app.temporary_status? %>
+        <% if @deployment.error? %>
+          <%= render "projects/apps/deployments/deploy_button", app: @app, sha: @deployment.sha, text: "Try again", variant: :secondary, size: :sm %>
+          <%= render "projects/apps/deployments/deploy_button", app: @app, text: "Deploy newest commit", size: :sm %>
+        <% elsif @app.default_domain %>
+          <%= button "Open site", href: @app.default_domain.url, size: :sm, target: "_blank", rel: "noopener" %>
+        <% end %>
+      <% end %>
+    </div>
+    <span class="sr-only" role="status" data-deploy-log-target="status"></span>
+  </header>
 
-  <%= render "projects/apps/deployments/deployment_info", deployment: @deployment %>
-
-  <section>
-    <%= section_header("Build log") %>
-    <div class="log-panel">
-      <div id="<%= dom_id(@deployment, :logs) %>" class="log-panel-content max-h-[60vh] min-h-52" data-controller="auto-scroll">
-        <% operation = @deployment.operation %>
-        <% if operation&.log&.ssh_commands.present? %>
-          <%= render partial: "shared/ssh_command", collection: operation.log.ssh_commands, as: :command %>
-        <% elsif @deployment.in_progress? %>
-          <div class="log-placeholder" data-auto-scroll-target="placeholder"><%= spinner(size: 20) %> Waiting for the first lines</div>
-        <% elsif operation&.failure_message.present? %>
-          <pre class="text-error"><%= operation.failure_message %></pre>
+  <div class="deploy-body">
+    <div class="deploy-log">
+      <div id="<%= dom_id(@deployment, :steps) %>" data-deploy-log-target="steps">
+        <%= render partial: "projects/apps/deployments/step", collection: log.steps, locals: locals %>
+      </div>
+      <div class="deploy-end">
+        <% if @deployment.in_progress? %>
+          <span class="inline-flex items-center gap-2"><%= spinner(size: 14) %> <%= log.steps.any? ? "Still going" : "Waiting for the first lines" %></span>
+        <% elsif log.steps.empty? %>
+          <% if @deployment.operation&.failure_message.present? %>
+            <pre class="text-error"><%= @deployment.operation.failure_message %></pre>
+          <% else %>
+            No log was kept for this deploy.
+          <% end %>
+        <% elsif @deployment.error? %>
+          It ended here.<%= " #{pluralize(log.steps_not_reached, "more build step")} #{log.steps_not_reached == 1 ? "was" : "were"} not reached." if log.steps_not_reached.positive? %>
         <% else %>
-          <div class="log-placeholder">No log was kept for this deploy.</div>
+          That was everything. <%= @deployment.name %> went live.
         <% end %>
       </div>
     </div>
-  </section>
+
+    <nav class="deploy-rail" aria-label="Steps">
+      <p class="deploy-rail-heading">Steps</p>
+      <div id="<%= dom_id(@deployment, :rail) %>">
+        <%= render partial: "projects/apps/deployments/rail_step", collection: log.steps, as: :step, locals: locals %>
+      </div>
+    </nav>
+  </div>
 </div>

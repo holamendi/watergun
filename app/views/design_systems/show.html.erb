@@ -19,9 +19,9 @@
   <section>
     <%= section_header("Type", ruled: true) %>
     <div class="flex flex-col gap-2 pt-4">
-      <p class="page-title">Page title, 20 px</p>
+      <p class="page-title">Page title, 26 px</p>
       <p class="modal-title">Dialog title, 17 px</p>
-      <p class="section-title">Section title, 14 px</p>
+      <p class="section-title">Section title, 15 px</p>
       <p>Body text, 14 px. Most of the interface is set in this size.</p>
       <p class="text-xs text-text-secondary">Second line of a row, 13 px</p>
       <p class="font-mono text-xs">DATABASE_URL, code at 13 px</p>
@@ -52,8 +52,8 @@
     <%= section_header("Buttons", ruled: true) %>
     <div class="flex flex-col gap-3 pt-4">
       <div class="actions">
-        <%= button "New app", icon: :plus %>
-        <%= button "Open log", variant: :secondary %>
+        <%= button "New project", icon: :plus %>
+        <%= button "See why", variant: :secondary %>
         <%= button "Add service", variant: :ghost, icon: :plus %>
         <%= button "Delete app", variant: :danger %>
         <%= icon_button(label: "Search", icon: :search) %>
@@ -94,16 +94,19 @@
   <section>
     <%= section_header("Something needs attention", ruled: true) %>
     <div class="pt-4">
-      <%= notice(title: "admin failed to deploy", meta: "3 h ago", body: "Your Ruby version is 3.4.8, but your Gemfile specified 4.0.7") do %>
-        <%= button "Open log", variant: :secondary %>
-        <%= button "Retry", variant: :secondary %>
+      <%= notice(title: "Upgrade to Ruby 4 didn’t go live", meta: "3 h ago", body: "Your Ruby version is 3.4.8, but your Gemfile specified 4.0.7") do %>
+        <%= button "See why", variant: :secondary %>
+      <% end %>
+      <div class="h-3.5"></div>
+      <%= notice(title: "Retry declined cards once is on its way", status: :deploying, meta: "Started 1 min ago") do %>
+        <%= button "Watch", variant: :secondary %>
       <% end %>
     </div>
   </section>
 
   <section>
     <%= section_header("Meters", ruled: true) %>
-    <div class="meters pt-4">
+    <div class="flex max-w-56 flex-col gap-2 pt-4 text-xxs text-text-secondary">
       <%= meter(label: "CPU", percent: 31, detail: "Load 1.24") %>
       <%= meter(label: "Memory", percent: 62, detail: "9.9 of 16 GB") %>
       <%= meter(label: "Disk", percent: nil) %>
@@ -118,7 +121,6 @@
       <%= link_to "#rows", class: "row" do %>
         <%= status_icon(status) %>
         <span class="row-main"><span class="row-title"><%= name %></span><span class="row-detail"><%= detail %></span></span>
-        <span class="row-project">Storefront</span>
         <%= sparkline(Array.new(24) { |hour| load * (1 + 0.6 * Math.sin(hour * 0.9 + load)) }, label: "CPU over 24 hours") %>
         <span class="row-figure">312 MB</span>
         <span class="row-time"><%= time %></span>
@@ -129,9 +131,10 @@
   <section>
     <%= section_header("Navigation", ruled: true) %>
     <div class="flex flex-col gap-5 pt-2">
-      <%= tab_nav([["Deploys", "#", true], ["Logs", "#", false], ["Metrics", "#", false], ["Settings", "#", false]], label: "Example tabs") %>
+      <%= tab_nav([["Overview", "#", true], ["Logs", "#", false], ["Settings", "#", false]], label: "Example tabs") %>
       <div class="w-40"><%= side_nav([["General", "#", false], ["Variables", "#", true], ["Domains", "#", false]], label: "Example sections") %></div>
-      <%= back_link "All deploys", "#" %>
+      <%= breadcrumbs ["Storefront", "#"], ["admin", "#"] %>
+      <%= back_link "All activity", "#" %>
     </div>
   </section>
 

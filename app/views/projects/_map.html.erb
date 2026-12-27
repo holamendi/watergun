@@ -1,0 +1,54 @@
+<%# How a project hangs together: addresses lead to apps, and apps use services. %>
+<%# locals: (project:, apps:, services:) -%>
+<div class="map" data-controller="map" data-action="resize@window->map#draw turbo:morph@document->map#draw pointerover->map#highlight pointerout->map#clear focusin->map#highlight focusout->map#clear">
+  <svg class="map-lines" aria-hidden="true" data-map-target="lines"></svg>
+
+  <section class="map-column max-md:hidden" aria-label="Addresses">
+    <p class="map-heading">Addresses</p>
+    <% apps.each do |app| %>
+      <% if app.default_domain %>
+        <%= link_to app.default_domain.url, class: "map-node", target: "_blank", rel: "noopener", data: {map_target: "address", app: app.id} do %>
+          <%= icon(:globe, class: "text-text-secondary") %>
+          <span class="map-node-text"><span><%= app.default_domain.hostname %></span></span>
+        <% end %>
+      <% else %>
+        <div class="map-node map-node-empty"><span class="map-node-text"><span>No address</span></span></div>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="map-column" aria-label="Apps">
+    <p class="map-heading">Apps</p>
+    <% apps.each do |app| %>
+      <% uses = services.select { |service| app.service_links.any? { it.kept? && it.service_id == service.id } } %>
+      <%= link_to project_app_path(project, app), class: class_names("map-node", "map-node-failed": app.health == :failed),
+          data: {map_target: "app", app: app.id, services: uses.map(&:id).join(" ")} do %>
+        <%= status_icon(app.health) %>
+        <span class="map-node-text">
+          <span class="font-medium"><%= app.name %></span>
+          <span class="text-xs text-text-secondary"><%= app.latest_deployment&.name || "Not deployed" %></span>
+          <span class="sr-only"><%= "Uses #{uses.map(&:name).to_sentence}" if uses.any? %></span>
+        </span>
+      <% end %>
+    <% end %>
+    <% if apps.empty? %>
+      <%= link_to new_project_addition_path(project), class: "map-node map-node-empty" do %><%= icon(:plus) %> Add an app<% end %>
+    <% end %>
+  </section>
+
+  <section class="map-column" aria-label="Services">
+    <p class="map-heading">Services</p>
+    <% services.each do |service| %>
+      <%= link_to project_service_path(project, service), class: class_names("map-node", "map-node-failed": service.error?), data: {map_target: "service", service: service.id} do %>
+        <%= service.health.in?(%i[running unknown]) ? icon(:database, size: 18, class: "text-text-secondary") : status_icon(service.health) %>
+        <span class="map-node-text">
+          <span class="font-medium"><%= service.name %></span>
+          <span class="text-xs text-text-secondary"><%= [service.type_with_version, (number_to_human_size(service.memory_used_bytes, precision: 3) if service.memory_used_bytes.positive?)].compact.join(", ") %></span>
+        </span>
+      <% end %>
+    <% end %>
+    <% if services.empty? %>
+      <%= link_to new_project_addition_path(project), class: "map-node map-node-empty" do %><%= icon(:plus) %> Add a database<% end %>
+    <% end %>
+  </section>
+</div>

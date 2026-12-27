@@ -1,11 +1,6 @@
 <%# locals: (operation:) -%>
-<%= link_to operation_path(operation), id: dom_id(operation), class: "row" do %>
+<%= link_to operation_feed_path(operation), id: dom_id(operation), class: "feed-item" do %>
   <%= status_icon(operation_status(operation)) %>
-  <span class="row-main">
-    <span class="row-title"><%= operation.title %></span>
-    <span class="row-detail"><%= operation_target_name(operation) %><%= " by #{operation.user.name.presence || operation.user.email}" if operation.user %></span>
-  </span>
-  <span class="row-time">
-    <%= operation.finished? ? short_time_ago(operation.finished_at) : operation.status.humanize %>
-  </span>
+  <span class="feed-text"><%= operation_sentence(operation) %></span>
+  <span class="feed-time"><%= operation.finished? ? short_time_ago(operation.finished_at) : operation.status.humanize %></span>
 <% end %>

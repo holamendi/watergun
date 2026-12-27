@@ -1,0 +1,54 @@
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from @app, :overview %>
+<%= render "projects/apps/masthead", app: @app, active_tab: :overview %>
+
+<div class="page-body">
+  <% if @app.github_repo.nil? && @deployments.empty? %>
+    <%= empty_state(title: "No repository connected", body: "This app was added without a GitHub repository, so Watergun can't deploy it.", icon: :git) %>
+  <% elsif @deployments.empty? %>
+    <%= empty_state(title: "No versions yet", body: "Deploy builds the newest commit on #{@app.github_repo&.branch || "your branch"}.", icon: :app) %>
+  <% else %>
+    <% latest = @deployments.first %>
+    <div class="flex flex-col gap-3.5">
+      <% if latest.error? %>
+        <%= notice(title: "#{latest.name} didn’t go live", meta: short_time_ago(latest.finished_at || latest.created_at), body: latest.failure_cause&.truncate(200)) do %>
+          <%= button "See why", href: project_app_deployment_path(@project, @app, latest), variant: :secondary %>
+        <% end %>
+      <% elsif latest.in_progress? %>
+        <%= notice(title: "#{latest.name} is on its way", status: :deploying, meta: deployment_outcome(latest)) do %>
+          <%= button "Watch", href: project_app_deployment_path(@project, @app, latest), variant: :secondary %>
+        <% end %>
+      <% end %>
+
+      <section class="live" aria-label="Live now">
+        <div class="live-version">
+          <% if @live %>
+            <p class="text-xs text-text-secondary">Live now</p>
+            <h2 class="live-name"><%= link_to @live.name, project_app_deployment_path(@project, @app, @live) %></h2>
+            <p class="text-text-secondary"><%= deployment_commit(@live) %>, <%= short_time_ago(@live.finished_at) %></p>
+          <% else %>
+            <p class="text-xs text-text-secondary">Live now</p>
+            <h2 class="live-name">Nothing yet</h2>
+            <p class="text-text-secondary">The first version that builds goes live here.</p>
+          <% end %>
+          <% services = @app.service_links.kept.includes(:service).map(&:service).select(&:kept?).sort_by(&:name) %>
+          <p class="mt-4 text-text-secondary">
+            <% if services.any? %>
+              Uses <%= to_sentence(services.map { link_to(it.name, project_service_path(@project, it), class: "text-link") }) %>
+            <% else %>
+              Uses no services
+            <% end %>
+          </p>
+        </div>
+        <%= render "metrics/load", load: @load %>
+      </section>
+    </div>
+
+    <section>
+      <%= section_header("Versions", subtitle: (@app.github_repo&.webhook_deploy? ? "Every push to #{@app.github_repo.branch} deploys" : nil)) %>
+      <%= render partial: "projects/apps/deployments/version", collection: @deployments, as: :deployment, locals: {live: @live} %>
+    </section>
+
+    <%= render "metrics/charts", stats: stats_project_app_metrics_path(@project, @app), cpu: cpu_chart_project_app_metrics_path(@project, @app), memory: memory_chart_project_app_metrics_path(@project, @app) if @load.running? %>
+  <% end %>
+</div>

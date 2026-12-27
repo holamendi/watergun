@@ -24,6 +24,7 @@ How Watergun's interface looks and how it is built. Read this before you change 
 | Buttons, headers, forms, dialogs, menus | `app/helpers/ui_helper.rb` |
 | Icons and the logo | `app/helpers/icon_helper.rb` |
 | States of apps, services, deploys and activity | `app/helpers/status_helper.rb` |
+| Words for projects, deploys and activity | `app/helpers/projects_helper.rb`, `deployments_helper.rb`, `operations_helper.rb` |
 | Meters, trend lines, amounts and times | `app/helpers/metrics_helper.rb` |
 | Sidebar, phone tabs, page tabs | `app/helpers/navigation_helper.rb` |
 | Markup behind the helpers | `app/views/shared/ui/`, `app/views/shared/` |

@@ -2,30 +2,28 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from @project %>
 
-<%= page_header(title: @project.name) do %>
+<%= page_header(title: @project.name, subtitle: tag.span(project_state(@project), class: ("text-error" if @project.failing?))) do %>
   <%= button "Settings", href: edit_project_path(@project), variant: :secondary %>
+  <%= button "Add to project", href: new_project_addition_path(@project), icon: :plus %>
 <% end %>
 
 <div class="page-body">
-  <section>
-    <%= section_header("Apps", count: @overview.rows.size, ruled: true) do %>
-      <%= button "Add app", href: new_project_app_path(@project), variant: :ghost, size: :sm, icon: :plus %>
-    <% end %>
-    <% if @overview.rows.any? %>
-      <%= render partial: "projects/apps/app", collection: @overview.rows, as: :row %>
-    <% else %>
-      <div class="pt-4"><%= empty_state(title: "No apps yet", body: "Add one from a GitHub repository.") %></div>
-    <% end %>
-  </section>
+  <% if @apps.any? || @services.any? %>
+    <%= render "projects/map", project: @project, apps: @apps, services: @services %>
 
-  <section>
-    <%= section_header("Services", count: @services.size, ruled: true) do %>
-      <%= button "Add service", href: new_project_service_path(@project), variant: :ghost, size: :sm, icon: :plus %>
+    <section>
+      <%= section_header("What changed") do %>
+        <%= link_to "All activity", operations_path(project_id: @project), class: "text-text-secondary hover:text-text-primary" if @operations.any? %>
+      <% end %>
+      <% if @operations.any? %>
+        <%= render "operations/feed", operations: @operations %>
+      <% else %>
+        <p class="text-text-secondary">Nothing yet. Deploys and changes show up here.</p>
+      <% end %>
+    </section>
+  <% else %>
+    <%= empty_state(title: "Nothing in here yet", body: "Add an app from GitHub, or a database for one.", icon: :app) do %>
+      <%= button "Add to project", href: new_project_addition_path(@project) %>
     <% end %>
-    <% if @services.any? %>
-      <%= render partial: "projects/services/service", collection: @services %>
-    <% else %>
-      <div class="pt-4"><%= empty_state(title: "No services yet", body: "Add a database, a cache or a queue.") %></div>
-    <% end %>
-  </section>
+  <% end %>
 </div>

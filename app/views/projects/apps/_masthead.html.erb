@@ -5,8 +5,7 @@
 
 <%= render "projects/apps/header", app: app %>
 <%= tab_nav([
-    ["Deploys", project_app_deployments_path(app.project, app), active_tab == :deployments],
+    ["Overview", project_app_path(app.project, app), active_tab == :overview],
     ["Logs", project_app_log_streams_path(app.project, app), active_tab == :logs, {data: {turbo_prefetch: false}}],
-    ["Metrics", project_app_metrics_path(app.project, app), active_tab == :metrics],
     ["Settings", project_app_settings_path(app.project, app), active_tab == :settings]
   ], label: "App") %>

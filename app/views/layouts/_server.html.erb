@@ -1,0 +1,18 @@
+<%# Which server this is and how busy it is. %>
+<%# locals: (id:, server:) -%>
+<% check = server.latest_check %>
+<section class="server" aria-label="Server <%= server.name %>">
+  <% if server.account.servers.many? %>
+    <%= render "layouts/server_menu", id: id %>
+  <% else %>
+    <p class="server-name"><%= icon(:server, size: 17) %> <%= server.name %></p>
+  <% end %>
+  <% if check %>
+    <%= meter(label: "CPU", percent: check.cpu_usage, detail: ("Load #{check.load_average.round(2)}" if check.load_average)) %>
+    <%= meter(label: "Memory", percent: check.memory_usage, detail: bytes_of(check.memory_used_bytes, check.memory_total_bytes)) %>
+    <%= meter(label: "Disk", percent: check.disk_usage, detail: bytes_of(check.disk_used_bytes, check.disk_total_bytes)) %>
+    <% if check.timestamp < 5.minutes.ago %>
+      <p class="text-warning">Last heard from <%= short_time_ago(check.timestamp) %></p>
+    <% end %>
+  <% end %>
+</section>

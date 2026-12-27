@@ -1,6 +1,6 @@
 <% @title = "New app" %>
 
-<%= page_header(title: "New app", subtitle: @project.name) %>
+<%= page_header(title: "New app", breadcrumbs: [[@project.name, project_path(@project)], ["Add", new_project_addition_path(@project)]]) %>
 
 <div class="page-body">
   <div class="w-full max-w-md">

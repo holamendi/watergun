@@ -1,10 +1,10 @@
-<%# locals: (title:, subtitle: nil, leading: nil, actions: nil) -%>
+<%# locals: (title:, subtitle: nil, crumbs: nil, leading: nil, actions: nil) -%>
 <header class="page-header" data-ui-component="page-header">
+  <%= breadcrumbs(*crumbs) if crumbs %>
   <div class="page-header-title">
-    <%= leading %>
-    <h1 class="page-title"><%= title %></h1>
+    <h1 class="page-title"><%= leading %> <%= title %></h1>
     <% if subtitle.present? %>
-      <span class="page-subtitle"><%= subtitle %></span>
+      <p class="page-subtitle"><%= subtitle %></p>
     <% end %>
   </div>
 

@@ -1,15 +1,26 @@
 <% @title = "Activity" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from Current.account, :operations %>
 
-<%= page_header(title: "Activity") %>
+<%= page_header(title: "Activity") do %>
+  <% trigger = safe_join([@project&.name || "All projects", icon(:chevron_down, size: 14)]) %>
+  <%= row_actions(id: "activity_projects", label: "Show activity of: #{@project&.name || "all projects"}", trigger: trigger) do %>
+    <%= menu_item "All projects", href: operations_path(problems: params[:problems].presence), aria: {current: (true unless @project)} %>
+    <% navigation_projects.each do |project| %>
+      <%= menu_item project.name, href: operations_path(project_id: project, problems: params[:problems].presence), aria: {current: (true if project == @project)} %>
+    <% end %>
+  <% end %>
+  <%= button "Problems only", href: operations_path(project_id: @project, problems: (1 unless @problems)), variant: (@problems ? :primary : :secondary), aria: {current: (true if @problems)} %>
+<% end %>
 
 <div class="page-body">
-  <div id="operations" class="peer has-[a]:border-t has-[a]:border-border">
-    <%= render @operations %>
-  </div>
-  <div class="peer-has-[a]:hidden">
+  <% if @operations.any? %>
+    <%= render "operations/feed", operations: @operations %>
+  <% elsif @problems %>
+    <%= empty_state(title: "No problems", body: "Nothing has failed here.", icon: :activity) %>
+  <% else %>
     <%= empty_state(title: "Nothing has happened yet", body: "Deploys, restarts and settings changes show up here.", icon: :activity) %>
-  </div>
+  <% end %>
 
   <%= render "shared/pagination", pagy: @pagy %>
 </div>

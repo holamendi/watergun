@@ -1,5 +1,5 @@
 <%= turbo_frame_tag :cpu_chart do %>
-  <%= section_header("CPU", subtitle: "Last hour") %>
+  <h3 class="mb-3 text-xs text-text-secondary">CPU</h3>
   <% if data.any? %>
     <%= line_chart data, id: "cpu-chart", height: "240px", suffix: "%", max: 100, legend: (data.many? ? "bottom" : false) %>
   <% else %>

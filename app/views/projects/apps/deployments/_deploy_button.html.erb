@@ -1,5 +1,5 @@
-<%# locals: (app:, text: "Deploy", sha: nil, variant: :primary) -%>
+<%# locals: (app:, text: "Deploy", sha: nil, variant: :primary, size: :md) -%>
 <%= form_with url: project_app_deployments_path(app.project, app), data: {turbo_stream: true} do %>
   <%= hidden_field_tag :sha, sha, id: nil if sha %>
-  <%= submit_button text, variant: variant %>
+  <%= submit_button text, variant: variant, size: size %>
 <% end %>

@@ -2,16 +2,13 @@
 <div id="<%= dom_id(app, :header) %>">
   <%= page_header(
       title: app.name,
-      leading: status_icon(app.health),
-      subtitle: link_to(app.project.name, project_path(app.project), class: "hover:text-text-primary hover:underline")
+      breadcrumbs: [[app.project.name, project_path(app.project)]],
+      subtitle: (app.default_domain ? link_to(app.default_domain.hostname, app.default_domain.url, target: "_blank", rel: "noopener", class: "text-link") : "No address")
     ) do %>
-    <% if app.deployed? && app.default_domain %>
-      <%= button "Open site", href: app.default_domain.url, variant: :secondary, target: "_blank", rel: "noopener" %>
-    <% end %>
     <% if app.temporary_status? %>
       <span class="inline-flex items-center gap-2 text-warning"><%= spinner %> <%= app.status.humanize %></span>
     <% elsif app.github_repo.present? %>
-      <%= render "projects/apps/deployments/deploy_button", app: app %>
+      <%= render "projects/apps/deployments/deploy_button", app: app, text: "Deploy #{app.github_repo.branch}" %>
     <% end %>
   <% end %>
 </div>

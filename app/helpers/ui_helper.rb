@@ -68,12 +68,12 @@ module UiHelper
       class: class_names("back-link", css_class), data: normalize_ui_data(data, component: "back-link")
   end
 
-  # The top of every page: one h1, what it belongs to, and the actions for it.
-  # leading: usually takes a status_icon.
-  def page_header(title:, subtitle: nil, leading: nil, actions: nil, &block)
+  # The top of every page: one h1, a line about it, and the actions for it.
+  # breadcrumbs: takes [[text, path]] for what the page belongs to.
+  def page_header(title:, subtitle: nil, breadcrumbs: nil, leading: nil, actions: nil, &block)
     actions = capture(&block) if block_given?
 
-    render "shared/ui/page_header", title: title, subtitle: subtitle, leading: leading, actions: actions.presence
+    render "shared/ui/page_header", title: title, subtitle: subtitle, crumbs: breadcrumbs, leading: leading, actions: actions.presence
   end
 
   # The heading over a list or a form inside a page. The level is h2 because the page header owns the h1.

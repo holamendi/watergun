@@ -1,0 +1,32 @@
+<% @title = "Add to #{@project.name}" %>
+
+<%= page_header(title: "Add to #{@project.name}", breadcrumbs: [[@project.name, project_path(@project)]]) %>
+
+<div class="page-body">
+  <section>
+    <%= section_header("Your code") %>
+    <% if Current.account.github_installation.present? %>
+      <%= turbo_frame_tag :repositories, src: project_repositories_path(@project), target: "_top" do %>
+        <p class="flex items-center gap-2 py-4 text-text-secondary"><%= spinner %> Asking GitHub for your repositories</p>
+      <% end %>
+    <% else %>
+      <%= empty_state(title: "Connect GitHub first", body: "Watergun builds apps from your GitHub repositories.", icon: :git) do %>
+        <%= button "Open settings", href: account_path %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <% Service::CATALOG.each do |heading, types| %>
+    <section>
+      <%= section_header(heading) %>
+      <div class="choice-grid">
+        <% types.each do |type, (name, purpose)| %>
+          <%= link_to new_project_service_path(@project, service_type: type), class: "choice" do %>
+            <span class="font-medium"><%= name %></span>
+            <span class="text-xs text-text-secondary"><%= purpose %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

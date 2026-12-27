@@ -12,7 +12,7 @@ class Project < ApplicationRecord
 
   # Projects of a server with everything the sidebar and search show.
   def self.for_navigation(server)
-    server.projects.kept.includes(:apps, :services).order(:name).to_a.tap do |projects|
+    server.projects.kept.includes(:services, apps: [:github_repo, :default_domain]).order(:name).to_a.tap do |projects|
       App.preload_latest_deployments(projects.flat_map(&:kept_apps))
     end
   end
@@ -25,7 +25,22 @@ class Project < ApplicationRecord
     services.select(&:kept?).sort_by { it.name.downcase }
   end
 
+  # What needs a person first, then by name.
+  def apps_by_urgency
+    kept_apps.sort_by.with_index { |app, index| [App::HEALTH_ORDER.index(app.health), index] }
+  end
+
+  def failing_apps
+    kept_apps.select { it.health == :failed }
+  end
+
   def failing?
-    kept_apps.any? { it.health == :failed }
+    failing_apps.any?
+  end
+
+  def health
+    return :not_deployed if kept_apps.empty?
+
+    apps_by_urgency.first.health
   end
 end

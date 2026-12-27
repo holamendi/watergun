@@ -11,6 +11,18 @@ class Service < ApplicationRecord
     "mysql" => "MySQL", "postgres" => "Postgres", "rabbitmq" => "RabbitMQ"
   }.freeze
 
+  # Everything that can be added, in the groups the add page shows.
+  CATALOG = {
+    "A database" => {
+      "postgres" => ["PostgreSQL", "Relational"], "mysql" => ["MySQL", "Relational"], "mariadb" => ["MariaDB", "Relational"],
+      "mongo" => ["MongoDB", "Documents"], "clickhouse" => ["ClickHouse", "Analytics"]
+    },
+    "A cache, queue or search" => {
+      "redis" => ["Redis", "Cache and queue"], "memcached" => ["Memcached", "Cache"], "rabbitmq" => ["RabbitMQ", "Queue"],
+      "meilisearch" => ["Meilisearch", "Search"], "elasticsearch" => ["Elasticsearch", "Search"]
+    }
+  }.freeze
+
   belongs_to :account, default: -> { server.account }
   belongs_to :server
   belongs_to :project, touch: true
@@ -35,6 +47,22 @@ class Service < ApplicationRecord
 
   def type_name
     TYPE_NAMES.fetch(service_type.to_s) { service_type.to_s.titleize }
+  end
+
+  # "Postgres 17"
+  def type_with_version
+    [type_name, version.presence].compact.join(" ")
+  end
+
+  # What people know about it: an active service without containers may still be starting.
+  def health
+    return status.to_sym unless active?
+
+    containers.any?(&:running?) ? :running : :unknown
+  end
+
+  def memory_used_bytes
+    containers.select(&:running?).sum { it.memory_used_bytes.to_i }
   end
 
   def temporary_status?

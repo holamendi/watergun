@@ -2,8 +2,8 @@
 <div id="<%= dom_id(service, :header) %>">
   <%= page_header(
       title: service.name_in_database,
-      leading: icon(:database, size: 18, class: "text-text-secondary"),
-      subtitle: link_to(service.project.name, project_path(service.project), class: "hover:text-text-primary hover:underline")
+      breadcrumbs: [[service.project.name, project_path(service.project)]],
+      subtitle: safe_join([service.type_with_version, status_badge(service.health)], " ")
     ) do %>
     <% if service.temporary_status? %>
       <span class="inline-flex items-center gap-2 text-warning"><%= spinner %> <%= service.status.humanize %></span>

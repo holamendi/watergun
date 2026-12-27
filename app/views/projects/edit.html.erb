@@ -1,6 +1,6 @@
 <% @title = "#{@project.name_in_database} settings" %>
 
-<%= page_header(title: "Project settings", subtitle: link_to(@project.name_in_database, project_path(@project), class: "hover:text-text-primary hover:underline")) %>
+<%= page_header(title: "Project settings", breadcrumbs: [[@project.name_in_database, project_path(@project)]]) %>
 
 <div class="page-body">
   <div class="max-w-xl">

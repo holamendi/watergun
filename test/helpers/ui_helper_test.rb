@@ -8,7 +8,7 @@ class UiHelperTest < ActionView::TestCase
   test "the component reference covers every public helper" do
     doc = Rails.root.join("docs/design-system/components.md").read
 
-    [UiHelper, StatusHelper, IconHelper, MetricsHelper, NavigationHelper].each do |helper|
+    [UiHelper, StatusHelper, IconHelper, MetricsHelper, NavigationHelper, ProjectsHelper, DeploymentsHelper, OperationsHelper].each do |helper|
       helper.public_instance_methods(false).each do |name|
         assert_includes doc, "`#{name}", "#{helper}##{name} is missing from components.md"
       end

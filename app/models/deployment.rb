@@ -36,6 +36,21 @@ class Deployment < ApplicationRecord
     commit_message&.lines&.first&.strip
   end
 
+  def name
+    commit_title || "Deploy ##{id}"
+  end
+
+  def log(complete: finished?)
+    Deployment::Log.new(operation&.log&.ssh_commands, complete:)
+  end
+
+  # The line of the log that says why it failed, or what stopped it before there was one.
+  def failure_cause
+    return unless error?
+
+    log.cause || operation&.failure_reason
+  end
+
   def in_progress?
     pending? || deploying?
   end

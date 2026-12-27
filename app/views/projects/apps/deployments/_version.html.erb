@@ -1,0 +1,28 @@
+<%# locals: (deployment:, live:) -%>
+<% app = deployment.app %>
+<% current = deployment == live %>
+<div class="<%= class_names("version", "version-live": current) %>" id="<%= dom_id(deployment) %>">
+  <span class="version-mark">
+    <%= (deployment.success?) ? tag.span(class: "version-dot") : status_icon(deployment.status) %>
+  </span>
+  <%= link_to project_app_deployment_path(app.project, app, deployment), class: "version-main" do %>
+    <span class="block truncate font-medium"><%= deployment.name %></span>
+    <span class="block truncate text-xs">
+      <% if current %>
+        <span class="text-success">Live</span>
+      <% elsif deployment.error? %>
+        <span class="text-error">Failed</span>
+      <% elsif deployment.in_progress? %>
+        <span class="text-warning"><%= deployment.status.humanize %></span>
+      <% end %>
+      <span class="text-text-secondary"><span class="font-mono"><%= deployment.short_sha %></span><%= " by #{deployment.author_login}" if deployment.author_login.present? %></span>
+    </span>
+  <% end %>
+  <% if deployment.success? && !current && app.github_repo && !app.temporary_status? %>
+    <%= form_with url: project_app_deployments_path(app.project, app), class: "version-action", data: {turbo_confirm: "Put “#{deployment.name}” back? It is built again and replaces the version that is live."} do %>
+      <%= hidden_field_tag :sha, deployment.sha, id: nil %>
+      <%= submit_button "Put back", variant: :secondary, size: :sm, aria: {label: "Put back #{deployment.name}"} %>
+    <% end %>
+  <% end %>
+  <span class="version-time"><%= deployment.finished? ? short_time_ago(deployment.finished_at) : "now" %></span>
+</div>

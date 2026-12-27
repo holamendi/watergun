@@ -1,0 +1,36 @@
+<%# locals: (project:) -%>
+<section class="project" id="<%= dom_id(project) %>">
+  <div class="project-about">
+    <h2 class="project-name"><%= link_to project.name, project_path(project) %></h2>
+    <p class="<%= project.failing? ? "font-medium text-error" : "text-text-secondary" %>"><%= project_state(project) %></p>
+    <% if (domain = project.kept_apps.filter_map(&:default_domain).first) %>
+      <p class="mt-3 truncate"><%= link_to domain.hostname, domain.url, target: "_blank", rel: "noopener", class: "text-text-secondary hover:text-text-primary hover:underline" %></p>
+    <% end %>
+  </div>
+
+  <div class="min-w-0">
+    <% project.apps_by_urgency.each do |app| %>
+      <%= link_to project_app_path(project, app), class: "app-line" do %>
+        <%= status_icon(app.health) %>
+        <span class="app-line-name"><%= app.name %></span>
+        <span class="app-line-version"><%= app.latest_deployment&.name || app.github_repo&.repo || "No repository connected" %></span>
+        <span class="app-line-time"><%= app_moment(app) %></span>
+      <% end %>
+      <%= render "projects/apps/cause", app: app if app.health == :failed %>
+    <% end %>
+
+    <% if project.kept_services.any? %>
+      <div class="project-services">
+        <% project.kept_services.each do |service| %>
+          <%= link_to project_service_path(project, service) do %>
+            <%= icon(:database, size: 15) %> <span class="text-text-primary"><%= service.name %></span> <%= service.type_with_version %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if project.kept_apps.empty? && project.kept_services.empty? %>
+      <%= button "Add an app or a database", href: new_project_addition_path(project), variant: :secondary, icon: :plus %>
+    <% end %>
+  </div>
+</section>

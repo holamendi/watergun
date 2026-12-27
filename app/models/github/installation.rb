@@ -12,6 +12,12 @@ class Github::Installation < ApplicationRecord
     Octokit::Client.new(access_token: access_token.token)
   end
 
+  # Newest push first.
+  def repositories
+    api_client.list_app_installation_repositories(per_page: 100).repositories
+      .sort_by { |repository| repository.pushed_at || Time.at(0) }.reverse
+  end
+
   def access_token
     access_tokens.last
   end

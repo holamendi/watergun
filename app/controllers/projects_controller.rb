@@ -1,15 +1,12 @@
 class ProjectsController < ApplicationController
-  before_action :require_server, only: [:index, :create]
+  before_action :require_server, only: :create
   before_action :set_project, only: [:show, :edit, :update, :destroy]
 
-  def index
-    @projects = Project.for_navigation(Current.server)
-    @project = Current.account.projects.new(server: Current.server)
-  end
-
   def show
-    @overview = App::Overview.new(@project.apps)
-    @services = @project.services.kept.includes(:project, :linked_apps, :containers).order(:name)
+    @apps = @project.apps.kept.includes(:project, :github_repo, :default_domain, :service_links).order(:name).to_a
+    App.preload_latest_deployments(@apps)
+    @services = @project.services.kept.includes(:containers).order(:name)
+    @operations = Operation.about(@project).noteworthy.recent(:created_at).limit(8).with_targets
   end
 
   def create
@@ -39,7 +36,7 @@ class ProjectsController < ApplicationController
 
   def destroy
     Project::DestroyProject.new(@project).destroy
-    redirect_to projects_path, notice: "Project destroyed"
+    redirect_to root_path, notice: "Project destroyed"
   end
 
   private

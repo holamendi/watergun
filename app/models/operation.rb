@@ -19,12 +19,42 @@ class Operation < ApplicationRecord
   validate :validate_action, on: :create
 
   scope :queued_or_running, -> { where(status: %i[queued running]) }
+  scope :failed, -> { where(status: %i[failure error]) }
+
+  # Reading an app's variables back follows every deploy. It is only news when it fails.
+  scope :noteworthy, -> { where.not(slug: "apps.pull_env").or(failed) }
+
+  scope :about, ->(project) {
+    apps = project.apps.select(:id)
+    services = project.services.select(:id)
+
+    {
+      "App" => apps, "Service" => services,
+      "Deployment" => Deployment.where(app_id: apps).select(:id), "Domain" => Domain.where(app_id: apps).select(:id),
+      "StorageMount" => StorageMount.where(app_id: apps).select(:id), "ServiceLink" => ServiceLink.where(app_id: apps).select(:id)
+    }.map { |target_type, target_id| where(target_type:, target_id:) }.reduce(:or)
+  }
+
+  # Loads who did it and what it was about, with the app behind it, in a few queries.
+  def self.with_targets
+    preload(:user, :target).to_a.tap do |operations|
+      targets = operations.filter_map(&:target)
+      {
+        [Deployment, Domain, StorageMount] => {app: :project},
+        [ServiceLink] => [:service, {app: :project}]
+      }.each do |types, associations|
+        records = targets.select { |target| types.include?(target.class) }
+        ActiveRecord::Associations::Preloader.new(records:, associations:).call
+      end
+    end
+  end
 
   delegate :persist_logs_interval, :on_failure, :on_logs_persisted, :perform, to: :action
 
-  broadcasts_to ->(operation) { [operation.account, :operations] },
-    partial: "operations/operation",
-    inserts_by: :prepend
+  # Activity is grouped by day and can be filtered, so the page redraws itself.
+  after_commit -> { broadcast_refresh_later_to account, :operations }
+  # The final log is saved after the deploy itself has ended.
+  after_commit -> { broadcast_refresh_later_to target }, if: -> { target.is_a?(Deployment) }
 
   def action_class
     klass = "Operations::#{slug.to_s.tr(".", "/").camelize}".safe_constantize if slug.present?

@@ -1,38 +1,33 @@
-<% @title = "New service" %>
+<% type = @create_service.service_type.presence %>
+<% name, = Service::CATALOG.values.reduce(:merge)[type] %>
+<% @title = "New #{name || "service"}" %>
 
-<%= page_header(title: "New service", subtitle: @project.name) %>
+<%= page_header(title: @title, breadcrumbs: [[@project.name, project_path(@project)], ["Add", new_project_addition_path(@project)]]) %>
 
 <div class="page-body">
   <%= form_with model: @create_service, scope: :create_service, url: project_services_path(@project), method: :post, class: "flex max-w-3xl flex-col gap-6" do |form| %>
-    <fieldset class="flex flex-col">
-      <legend class="field-label">Type</legend>
-      <div class="choice-grid">
-        <% {
-            postgres: ["PostgreSQL", "Relational database"],
-            mysql: ["MySQL", "Relational database"],
-            mariadb: ["MariaDB", "Relational database"],
-            mongo: ["MongoDB", "Document database"],
-            clickhouse: ["ClickHouse", "Analytics database"],
-            redis: ["Redis", "Cache and queue"],
-            memcached: ["Memcached", "Cache"],
-            rabbitmq: ["RabbitMQ", "Message queue"],
-            elasticsearch: ["Elasticsearch", "Search"],
-            meilisearch: ["Meilisearch", "Search"]
-          }.each do |type, (name, purpose)| %>
-          <label class="choice">
-            <%= form.radio_button :service_type, type, class: "sr-only" %>
-            <span class="font-medium"><%= name %></span>
-            <span class="text-xs text-text-secondary"><%= purpose %></span>
-          </label>
+    <% if name %>
+      <%= form.hidden_field :service_type %>
+    <% else %>
+      <fieldset class="flex flex-col">
+        <legend class="field-label">Type</legend>
+        <div class="choice-grid">
+          <% Service::CATALOG.values.reduce(:merge).each do |value, (label, purpose)| %>
+            <label class="choice">
+              <%= form.radio_button :service_type, value, class: "sr-only" %>
+              <span class="font-medium"><%= label %></span>
+              <span class="text-xs text-text-secondary"><%= purpose %></span>
+            </label>
+          <% end %>
+        </div>
+        <% if @create_service.errors[:service_type].any? %>
+          <p class="field-error">Pick a type.</p>
         <% end %>
-      </div>
-      <% if @create_service.errors[:service_type].any? %>
-        <p class="field-error">Pick a type.</p>
-      <% end %>
-    </fieldset>
+      </fieldset>
+    <% end %>
 
     <div class="max-w-sm">
-      <%= form_field(form, :name, label: "Name", hint: "Leave it empty for a generated name.") do |field| %>
+      <%= form_field(form, :name, label: "Name", hint: "Leave it empty for a generated name. Every app in the project is connected to it.") do |field| %>
         <%= form.text_field :name, class: "input", autocomplete: "off", placeholder: "shop-db", **field %>
       <% end %>
     </div>
