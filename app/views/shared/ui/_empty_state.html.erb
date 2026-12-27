@@ -1,19 +1,13 @@
-<div class="bg-surface rounded border border-border p-12 text-center" data-ui-component="empty-state">
-  <% if icon.present? %>
-    <div class="mx-auto h-12 w-12 text-text-muted">
-      <%= icon %>
-    </div>
-  <% end %>
-
-  <h3 class="<%= icon.present? ? 'mt-4' : '' %> text-lg font-medium"><%= title %></h3>
+<%# locals: (title:, body: nil, icon: nil, actions: nil) -%>
+<div class="empty-state" data-ui-component="empty-state">
+  <%= self.icon(icon, size: 22, class: "text-text-muted") if icon %>
+  <p class="font-medium"><%= title %></p>
 
   <% if body.present? %>
-    <p class="mt-1 text-sm text-text-secondary"><%= body %></p>
+    <p class="text-text-secondary"><%= body %></p>
   <% end %>
 
   <% if actions.present? %>
-    <div class="mt-4 flex items-center justify-center gap-2">
-      <%= actions %>
-    </div>
+    <div class="actions mt-3"><%= actions %></div>
   <% end %>
 </div>

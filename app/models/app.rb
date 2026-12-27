@@ -7,6 +7,7 @@ class App < ApplicationRecord
   has_secure_token :deploy_token, length: 32
 
   TEMPORARY_STATUSES = %w[deploying restarting scaling stopping].freeze
+  HEALTH_ORDER = %i[failed deploying not_deployed running].freeze
 
   belongs_to :account, default: -> { project.account }
   belongs_to :server, default: -> { project.server }
@@ -17,6 +18,7 @@ class App < ApplicationRecord
 
   has_many :deployments, dependent: :destroy
   has_one :deployment, -> { success.recent }
+  has_one :latest_deployment, -> { recent }, class_name: "Deployment"
 
   has_many :env_variables, dependent: :destroy
   has_many :storage_mounts, dependent: :destroy
@@ -35,10 +37,27 @@ class App < ApplicationRecord
 
   after_update_commit do
     broadcast_replace_later_to self, target: dom_id(self, :header), partial: "projects/apps/header", locals: {app: self}
-    broadcast_replace_later_to project, target: dom_id(self), partial: "projects/apps/app", locals: {app: self}
+    broadcast_refresh_later_to self, :overview
+    broadcast_refresh_later_to project
+    broadcast_refresh_later_to server, :apps
   end
 
   delegate :github_installation, to: :account
+
+  def self.preload_latest_deployments(apps)
+    newest = Deployment.where(app_id: apps.map(&:id)).group(:app_id).select("MAX(id)")
+    deployments = Deployment.where(id: newest).index_by(&:app_id)
+
+    apps.each { |app| app.association(:latest_deployment).target = deployments[app.id] }
+  end
+
+  def health
+    return :deploying if temporary_status? || latest_deployment&.in_progress?
+    return :failed if error? || latest_deployment&.error?
+    return :running if active?
+
+    :not_deployed
+  end
 
   def pending_restart!
     update!(pending_restart: true)

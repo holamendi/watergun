@@ -1,4 +1,5 @@
-<label for="<%= id %>" class="restart-option">
-  <%= check_box_tag "storage_mount[restart]", "1", false, id: id, class: "restart-option-input" %>
+<%# locals: (id:) -%>
+<label for="<%= id %>" class="check-field">
+  <%= check_box_tag "storage_mount[restart]", "1", false, id: id, class: "checkbox" %>
   <span>Restart app</span>
 </label>

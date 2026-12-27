@@ -1,0 +1,7 @@
+<%# locals: (id:, name:, detail:, path:, mark:) -%>
+<%= link_to path, id: id, class: "search-result", role: "option", tabindex: -1, aria: {selected: false},
+    data: {search_target: "result", search_text: "#{name} #{detail}".downcase} do %>
+  <%= mark %>
+  <span class="min-w-0 flex-1 truncate font-medium"><%= name %></span>
+  <span class="truncate text-xs text-text-secondary"><%= detail %></span>
+<% end %>

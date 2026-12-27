@@ -22,8 +22,8 @@ class Projects::Apps::DomainsControllerTest < ActionDispatch::IntegrationTest
       get project_app_domains_path(@project, @app)
 
       assert_response :success
-      assert_select "h1", text: "Domains"
-      assert_select "nav[aria-label='Settings navigation']"
+      assert_select "h2", text: "Domains"
+      assert_select "nav[aria-label='Settings']"
       assert_select "[data-ui-component='page-header']"
       assert_select "button[data-ui-component='modal-trigger']"
       assert_select "#domains"

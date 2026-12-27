@@ -1,15 +1,10 @@
 <%# locals: (project:, app:, storage_mounts:, modal_id:) -%>
-
 <div id="storage_mounts">
   <% if storage_mounts.any? %>
-    <div class="card bg-elevated divide-y divide-border">
-      <%= render storage_mounts %>
+    <div class="border-t border-border">
+      <%= render partial: "projects/apps/storage_mounts/storage_mount", collection: storage_mounts %>
     </div>
   <% else %>
-    <%= empty_state(
-        title: "No storage mounts configured"
-      ) do %>
-      <%= config_modal_trigger "+ Add Mount", modal_id: modal_id %>
-    <% end %>
+    <%= empty_state(title: "No storage yet", body: "Without a mount, files an app writes are lost on the next deploy.") %>
   <% end %>
 </div>

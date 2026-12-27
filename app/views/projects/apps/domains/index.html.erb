@@ -1,19 +1,15 @@
-<%= turbo_stream_from @app %>
 <%= turbo_stream_from @app, :domains %>
-
+<% @title = "#{@app.name} domains" %>
 <% modal_id = dom_id(@app, :domain_modal) %>
 
 <%= render "projects/apps/settings/layout", app: @app, active_section: :domains do %>
-  <%= page_header(
-      title: "Domains",
-      subtitle: "#{@domains.size} #{'domain'.pluralize(@domains.size)} configured"
-    ) do %>
-    <%= config_modal_trigger "+ Add Domain", modal_id: modal_id %>
+  <%= section_header("Domains", subtitle: "Point the domain at #{@app.server.public_ip}, then add it here.") do %>
+    <%= modal_trigger "Add domain", modal_id: modal_id, icon: :plus %>
   <% end %>
 
   <%= render "domains", project: @project, app: @app, domains: @domains, modal_id: modal_id %>
 <% end %>
 
-<%= modal(id: modal_id, title: "Add Domain") do %>
+<%= modal(id: modal_id, title: "Add domain") do %>
   <%= render "projects/apps/domains/form", domain: @app.domains.new %>
 <% end %>

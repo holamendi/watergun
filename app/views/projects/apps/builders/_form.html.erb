@@ -1,10 +1,8 @@
-<%= form_with model: app, url: project_app_builder_path(app.project, app), class: "config-settings-form", id: "builder_form" do |form| %>
-  <fieldset class="fieldset">
-    <legend class="fieldset-legend">Builder</legend>
-    <%= form.select :builder, App.builders, {}, class: "select w-full" %>
-    <%= error_messages_for(form.object, :builder) %>
-  </fieldset>
-  <div class="config-form-footer">
-    <%= config_action "Save builder", type: :submit %>
-  </div>
+<%# locals: (app:) -%>
+<%= form_with model: app, url: project_app_builder_path(app.project, app), class: "form-column", id: "builder_form" do |form| %>
+  <%= form_field(form, :builder, label: "Builder", hint: "How the image is built. It applies from the next deploy.") do |field| %>
+    <% names = Server::DOKKU_BUILDERS.slice(*app.server.available_dokku_builders.keys, app.builder) %>
+    <%= form.select :builder, names.invert, {}, class: "input", **field %>
+  <% end %>
+  <div class="actions"><%= submit_button "Save builder" %></div>
 <% end %>

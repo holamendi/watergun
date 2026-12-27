@@ -1,16 +1,12 @@
 <!DOCTYPE html>
-<html class="h-full">
+<html lang="en">
   <head>
-    <title>Watergun</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-    <%= vite_client_tag %>
-    <%= vite_stylesheet_tag "application", data: { "turbo-track": "reload" } %>
-    <%= vite_javascript_tag 'application' %>
+    <%= render "layouts/head" %>
   </head>
-  <body class="h-full">
+  <body>
+    <main class="gate">
+      <%= yield %>
+    </main>
     <%= render "shared/toasts" %>
-    <%= yield %>
   </body>
 </html>

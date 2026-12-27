@@ -6,6 +6,22 @@ class Service < ApplicationRecord
 
   TEMPORARY_STATUSES = %i[pending deleting restarting stopping].freeze
 
+  TYPE_NAMES = {
+    "clickhouse" => "ClickHouse", "mariadb" => "MariaDB", "meilisearch" => "Meilisearch", "mongo" => "MongoDB",
+    "mysql" => "MySQL", "postgres" => "Postgres", "rabbitmq" => "RabbitMQ"
+  }.freeze
+
+  CATALOG = {
+    "A database" => {
+      "postgres" => ["PostgreSQL", "Relational"], "mysql" => ["MySQL", "Relational"], "mariadb" => ["MariaDB", "Relational"],
+      "mongo" => ["MongoDB", "Documents"], "clickhouse" => ["ClickHouse", "Analytics"]
+    },
+    "A cache, queue or search" => {
+      "redis" => ["Redis", "Cache and queue"], "memcached" => ["Memcached", "Cache"], "rabbitmq" => ["RabbitMQ", "Queue"],
+      "meilisearch" => ["Meilisearch", "Search"], "elasticsearch" => ["Elasticsearch", "Search"]
+    }
+  }.freeze
+
   belongs_to :account, default: -> { server.account }
   belongs_to :server
   belongs_to :project, touch: true
@@ -25,8 +41,25 @@ class Service < ApplicationRecord
 
   after_update_commit do
     broadcast_replace_later_to self, target: dom_id(self, :header), partial: "projects/services/header", locals: {service: self}
-    broadcast_replace_later_to self, target: dom_id(self, :form), partial: "projects/services/form", locals: {service: self}
-    broadcast_replace_later_to project, target: dom_id(self), partial: "projects/services/service", locals: {service: self}
+    broadcast_refresh_later_to project
+  end
+
+  def type_name
+    TYPE_NAMES.fetch(service_type.to_s) { service_type.to_s.titleize }
+  end
+
+  def type_with_version
+    [type_name, version.presence].compact.join(" ")
+  end
+
+  def health
+    return status.to_sym unless active?
+
+    containers.any?(&:running?) ? :running : :unknown
+  end
+
+  def memory_used_bytes
+    containers.select(&:running?).sum { it.memory_used_bytes.to_i }
   end
 
   def temporary_status?

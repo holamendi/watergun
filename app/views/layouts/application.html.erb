@@ -1,30 +1,22 @@
 <!DOCTYPE html>
-<html class="h-full">
+<html lang="en">
   <head>
-    <title><%= @title.presence || "Watergun" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-    <%= vite_client_tag %>
-    <%= vite_stylesheet_tag "application", data: { "turbo-track": "reload" } %>
-    <%= vite_javascript_tag 'application' %>
+    <%= render "layouts/head" %>
   </head>
-  <body class="bg-base text-text-primary min-h-screen">
-    <%= render "shared/toasts" %>
+  <body>
+    <div class="shell">
+      <%= render "layouts/topbar" %>
+      <%= render "layouts/sidebar" %>
 
-    <div class="min-h-full">
-      <%= render "layouts/top_nav" %>
-
-      <main>
+      <main class="panel">
         <%= yield %>
       </main>
+
+      <%= render "layouts/tab_bar" %>
     </div>
+
+    <%= render "layouts/search" %>
+    <%= render "layouts/new_project_dialog" %>
+    <%= render "shared/toasts" %>
   </body>
 </html>

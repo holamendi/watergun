@@ -1,0 +1,28 @@
+<% @title = "Projects" %>
+
+<% if Current.server.nil? %>
+  <%= page_header(title: "Projects") %>
+  <div class="page-body">
+    <%= empty_state(title: "No server connected", body: "Your projects appear here once a server is set up.", icon: :server) %>
+  </div>
+<% else %>
+  <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+  <%= turbo_stream_from Current.server, :apps %>
+
+  <%= page_header(title: "Projects") do %>
+    <%= modal_trigger "New project", modal_id: "new_project_modal", icon: :plus if @projects.any? %>
+  <% end %>
+
+  <% if @projects.any? %>
+    <div class="projects">
+      <%= render partial: "homes/project", collection: @projects %>
+    </div>
+    <div class="px-4 pb-8 md:hidden"><%= render "layouts/server", id: "home_servers", server: Current.server %></div>
+  <% else %>
+    <div class="page-body">
+      <%= empty_state(title: "No projects yet", body: "A project holds apps and the databases they use.", icon: :app) do %>
+        <%= modal_trigger "New project", modal_id: "new_project_modal" %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

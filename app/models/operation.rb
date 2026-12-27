@@ -19,12 +19,38 @@ class Operation < ApplicationRecord
   validate :validate_action, on: :create
 
   scope :queued_or_running, -> { where(status: %i[queued running]) }
+  scope :failed, -> { where(status: %i[failure error]) }
+
+  scope :noteworthy, -> { where.not(slug: "apps.pull_env").or(failed) }
+
+  scope :about, ->(project) {
+    apps = project.apps.select(:id)
+    services = project.services.select(:id)
+
+    {
+      "App" => apps, "Service" => services,
+      "Deployment" => Deployment.where(app_id: apps).select(:id), "Domain" => Domain.where(app_id: apps).select(:id),
+      "StorageMount" => StorageMount.where(app_id: apps).select(:id), "ServiceLink" => ServiceLink.where(app_id: apps).select(:id)
+    }.map { |target_type, target_id| where(target_type:, target_id:) }.reduce(:or)
+  }
+
+  def self.with_targets
+    preload(:user, :target).to_a.tap do |operations|
+      targets = operations.filter_map(&:target)
+      {
+        [Deployment, Domain, StorageMount] => {app: :project},
+        [ServiceLink] => [:service, {app: :project}]
+      }.each do |types, associations|
+        records = targets.select { |target| types.include?(target.class) }
+        ActiveRecord::Associations::Preloader.new(records:, associations:).call
+      end
+    end
+  end
 
   delegate :persist_logs_interval, :on_failure, :on_logs_persisted, :perform, to: :action
 
-  broadcasts_to ->(operation) { [operation.account, :operations] },
-    partial: "operations/operation",
-    inserts_by: :prepend
+  after_commit -> { broadcast_refresh_later_to account, :operations }
+  after_commit -> { broadcast_refresh_later_to target }, if: -> { target.is_a?(Deployment) }
 
   def action_class
     klass = "Operations::#{slug.to_s.tr(".", "/").camelize}".safe_constantize if slug.present?
@@ -81,6 +107,16 @@ class Operation < ApplicationRecord
     end
 
     self.class.create!(server:, target:, slug:, payload:, rerun_of: self).tap(&:run_later)
+  end
+
+  def failure_reason
+    return unless failure? || error?
+
+    log&.failure_line || failure_message&.[](/^Message: (.+)$/, 1) || failure_message&.lines&.first&.strip
+  end
+
+  def title
+    slug.to_s.split(".").last.to_s.humanize
   end
 
   def running!(at = Time.current)

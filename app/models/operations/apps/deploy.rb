@@ -20,13 +20,14 @@ class Operations::Apps::Deploy < Operations::Action
   end
 
   def on_logs_persisted(commands:)
-    current_text = commands.map(&:text_output).join
-    new_text = current_text[(@last_broadcast_length || 0)..]
-    @last_broadcast_length = current_text.length
+    log = Deployment::Log.new(JSON.parse(commands.to_json), complete: false)
+    @broadcast_lines ||= {}
 
-    return if new_text.blank?
-
-    broadcast_log_chunk(new_text)
+    log.steps.each do |step|
+      seen = @broadcast_lines[step.index]
+      broadcast_step(log, step, seen) if seen.nil? || seen != [step.lines.size, step.status]
+      @broadcast_lines[step.index] = [step.lines.size, step.status]
+    end
   end
 
   private
@@ -90,30 +91,37 @@ class Operations::Apps::Deploy < Operations::Action
     Toast.append_to_user(user, message, type:)
   end
 
-  def broadcast_log_chunk(content)
+  def broadcast_step(log, step, seen)
+    locals = {deployment:, step:, started_at: log.started_at}
+    lines_before, status_before = seen
+
+    if seen.nil?
+      broadcast_append(:steps, "step", locals)
+      broadcast_append(:rail, "rail_step", locals)
+      return
+    end
+
+    broadcast_append("step_#{step.index}_lines", "lines", locals.merge(from: lines_before)) if step.lines.size > lines_before
+
+    if step.status != status_before
+      broadcast_replace("step_#{step.index}_header", "step_header", locals)
+      broadcast_replace("rail_#{step.index}", "rail_step", locals)
+    end
+  end
+
+  def broadcast_append(target, partial, locals)
     Turbo::StreamsChannel.broadcast_append_to(
-      deployment,
-      target: dom_id(deployment, :logs),
-      partial: "projects/apps/deployments/log_chunk",
-      locals: {content:}
+      deployment, target: dom_id(deployment, target), partial: "projects/apps/deployments/#{partial}", locals:
+    )
+  end
+
+  def broadcast_replace(target, partial, locals)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      deployment, target: dom_id(deployment, target), partial: "projects/apps/deployments/#{partial}", locals:
     )
   end
 
   def broadcast_deployment_update
-    # Update deployment row on index page
-    Turbo::StreamsChannel.broadcast_replace_to(
-      [app, :deployments],
-      target: dom_id(deployment),
-      partial: "projects/apps/deployments/deployment",
-      locals: {deployment:}
-    )
-
-    # Update show page info card
-    Turbo::StreamsChannel.broadcast_replace_to(
-      deployment,
-      target: dom_id(deployment, :info),
-      partial: "projects/apps/deployments/deployment_info",
-      locals: {deployment:}
-    )
+    Turbo::StreamsChannel.broadcast_refresh_to(deployment)
   end
 end

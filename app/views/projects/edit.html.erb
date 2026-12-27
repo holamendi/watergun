@@ -1,44 +1,23 @@
-<% @title = "#{@project.name} · Settings" %>
+<% @title = "#{@project.name_in_database} settings" %>
 
-<div class="page-shell py-6">
-  <div class="max-w-md mx-auto">
-    <div class="mb-4">
-      <%= back_link @project.name, project_path(@project) %>
-    </div>
+<%= page_header(title: "Project settings", breadcrumbs: [[@project.name_in_database, project_path(@project)]]) %>
 
-    <div class="form-card">
-      <div class="form-card-header">
-        <h2>Settings</h2>
-      </div>
-      <div class="form-card-body">
-        <%= form_with model: @project, class: "space-y-5" do |form| %>
-          <div>
-            <label class="block text-xs font-medium text-text-secondary mb-1.5">Project name</label>
-            <%= form.text_field :name,
-                class: "input w-full font-mono",
-                autocomplete: "off" %>
-            <%= error_messages_for(@project, :name) %>
-          </div>
-
-          <div class="form-card-footer -mx-5 -mb-5 mt-5">
-            <%= submit_button "Save" %>
-          </div>
+<div class="page-body">
+  <div class="max-w-xl">
+    <section class="settings-section">
+      <%= form_with model: @project, class: "form-column" do |form| %>
+        <%= form_field(form, :name, label: "Project name") do |field| %>
+          <%= form.text_field :name, class: "input", autocomplete: "off", **field %>
         <% end %>
-      </div>
-    </div>
+        <div class="actions"><%= submit_button "Save" %></div>
+      <% end %>
+    </section>
 
-    <div class="mt-6">
-      <div class="section-label text-error">Danger Zone</div>
-      <div class="danger-zone">
-        <div class="danger-zone-header">Delete Project</div>
-        <div class="danger-zone-desc">
-          Deleting this project will permanently remove all apps, services, and deployment history.
-        </div>
-        <%= button_to "Delete Project", project_path(@project),
-            method: :delete,
-            class: "btn btn-danger btn-sm",
-            data: { turbo_confirm: "Delete #{@project.name}? This cannot be undone." } %>
-      </div>
-    </div>
+    <section class="settings-section">
+      <%= danger_zone(title: "Delete project", description: "Removes its apps, services and deploy history from the server.") do %>
+        <%= button "Delete project", href: project_path(@project), method: :delete, variant: :danger,
+            data: {turbo_confirm: "Delete #{@project.name_in_database}? This cannot be undone."} %>
+      <% end %>
+    </section>
   </div>
 </div>

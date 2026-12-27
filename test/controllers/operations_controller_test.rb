@@ -12,6 +12,27 @@ class OperationsControllerTest < ActionDispatch::IntegrationTest
       get operations_url
       assert_response :success
     end
+
+    test "tells what happened, by day" do
+      Operations::Apps::Restart.create!(server: @server, target: apps(:smol_roda)).update!(user: users(:bobby), status: :success, finished_at: Time.current)
+      Operations::Apps::PullEnv.create!(server: @server, target: apps(:smol_roda)).update!(status: :success)
+
+      get operations_url
+
+      assert_select ".feed-day:first-child .feed-date", text: "Today"
+      assert_select ".feed-item", text: /Smol Roda was restarted by/
+      assert_select ".feed-item", text: /variables read/, count: 0
+    end
+
+    test "narrows down to a project and to problems" do
+      get operations_url(problems: 1)
+      assert_select ".feed-item", count: 1, text: /failed: deploy/
+
+      other = Project.create!(name: "Quiet", server: @server)
+      get operations_url(project_id: other)
+      assert_select ".feed-item", count: 0
+      assert_select "[data-ui-component='empty-state']"
+    end
   end
 
   describe "#show" do
@@ -35,7 +56,7 @@ class OperationsControllerTest < ActionDispatch::IntegrationTest
       operation = operations(:deploy_running)
       get operation_url(operation)
       assert_response :success
-      assert_includes response.body, "Waiting for action to complete"
+      assert_includes response.body, "The log appears when this finishes"
     end
 
     test "returns 404 for operation from another account" do

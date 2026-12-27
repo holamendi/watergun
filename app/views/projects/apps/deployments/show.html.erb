@@ -1,53 +1,66 @@
+<% @title = "#{@deployment.name} on #{@app.name}" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from @deployment %>
+<% log = @deployment.log %>
+<% locals = {deployment: @deployment, started_at: log.started_at} %>
 
-<%= render "projects/apps/header", app: @app, active_tab: :deployments %>
-
-<div class="page-shell py-6">
-  <div class="mb-4">
-    <%= back_link "All Deployments", project_app_deployments_path(@project, @app) %>
-  </div>
-
-  <div id="<%= dom_id(@deployment, :info) %>">
-    <%= render "projects/apps/deployments/deployment_info", deployment: @deployment %>
-  </div>
-
-  <div class="section-label">Build Log</div>
-  <div class="log-panel">
-    <div id="<%= dom_id(@deployment, :logs) %>"
-         class="log-panel-content log-panel-content-relaxed max-h-[400px] min-h-[200px] space-y-1 text-text-primary"
-         data-controller="auto-scroll">
-
-      <% operation = @deployment.operation %>
-      <% if operation&.log&.ssh_commands.present? %>
-        <% operation.log.ssh_commands.each do |cmd| %>
-          <div class="mb-4">
-            <div class="text-accent font-medium mb-2">$ <%= cmd["cmd"] %></div>
-            <% output_text = cmd["output"]&.map { |o| o["data"] }&.join %>
-            <% if output_text.present? %>
-              <pre class="whitespace-pre-wrap break-words text-text-primary"><%= ansi_to_html(output_text) %></pre>
-            <% end %>
-            <% if cmd["exit_code"] && cmd["exit_code"] != 0 %>
-              <div class="text-error mt-1">Exit code: <%= cmd["exit_code"] %></div>
-            <% end %>
-          </div>
+<div class="deploy" data-controller="deploy-log" data-deploy-log-running-value="<%= @deployment.in_progress? %>">
+  <header class="deploy-header" data-ui-component="page-header">
+    <%= @deployment.in_progress? ? tag.span(spinner(size: 20), class: "text-warning") : status_icon(@deployment.status, size: 20) %>
+    <div class="deploy-title">
+      <h1><%= @deployment.name %></h1>
+      <p class="text-xs text-text-secondary">
+        <%= link_to @app.name, project_app_path(@project, @app), class: "font-medium text-text-primary hover:underline" %>
+        <span aria-hidden="true">·</span> <%= deployment_outcome(@deployment) %>
+        <span aria-hidden="true">·</span> <%= deployment_commit(@deployment) %>
+        <% if @deployment.error? && @app.deployment && @app.active? %>
+          <span aria-hidden="true">·</span> <%= @app.deployment.name %> is still running
         <% end %>
-      <% elsif @deployment.deploying? || @deployment.pending? %>
-        <div class="flex flex-col items-center justify-center py-12 text-text-muted" data-auto-scroll-target="placeholder">
-          <svg class="animate-spin h-5 w-5 text-warning mb-2" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <p>Waiting for logs...</p>
-        </div>
-      <% elsif @deployment.error? && operation&.failure_message.present? %>
-        <div class="text-error">
-          <pre class="whitespace-pre-wrap"><%= operation.failure_message %></pre>
-        </div>
-      <% else %>
-        <div class="flex items-center justify-center py-12 text-text-muted">
-          <p>No logs available for this deployment.</p>
-        </div>
+      </p>
+    </div>
+    <div class="actions">
+      <% if log.steps.any? %>
+        <%= button "Copy log", variant: :secondary, size: :sm, data: {action: "deploy-log#copy", deploy_log_target: "copy"} %>
+      <% end %>
+      <% if @deployment.finished? && @app.github_repo && !@app.temporary_status? %>
+        <% if @deployment.error? %>
+          <%= render "projects/apps/deployments/deploy_button", app: @app, sha: @deployment.sha, text: "Try again", variant: :secondary, size: :sm %>
+          <%= render "projects/apps/deployments/deploy_button", app: @app, text: "Deploy newest commit", size: :sm %>
+        <% elsif @app.default_domain %>
+          <%= button "Open site", href: @app.default_domain.url, size: :sm, target: "_blank", rel: "noopener" %>
+        <% end %>
       <% end %>
     </div>
+    <span class="sr-only" role="status" data-deploy-log-target="status"></span>
+  </header>
+
+  <div class="deploy-body">
+    <div class="deploy-log">
+      <div id="<%= dom_id(@deployment, :steps) %>" data-deploy-log-target="steps">
+        <%= render partial: "projects/apps/deployments/step", collection: log.steps, locals: locals %>
+      </div>
+      <div class="deploy-end">
+        <% if @deployment.in_progress? %>
+          <span class="inline-flex items-center gap-2"><%= spinner(size: 14) %> <%= log.steps.any? ? "Still going" : "Waiting for the first lines" %></span>
+        <% elsif log.steps.empty? %>
+          <% if @deployment.operation&.failure_message.present? %>
+            <pre class="text-error"><%= @deployment.operation.failure_message %></pre>
+          <% else %>
+            No log was kept for this deploy.
+          <% end %>
+        <% elsif @deployment.error? %>
+          It ended here.<%= " #{pluralize(log.steps_not_reached, "more build step")} #{log.steps_not_reached == 1 ? "was" : "were"} not reached." if log.steps_not_reached.positive? %>
+        <% else %>
+          That was everything. <%= @deployment.name %> went live.
+        <% end %>
+      </div>
+    </div>
+
+    <nav class="deploy-rail" aria-label="Steps">
+      <p class="deploy-rail-heading">Steps</p>
+      <div id="<%= dom_id(@deployment, :rail) %>">
+        <%= render partial: "projects/apps/deployments/rail_step", collection: log.steps, as: :step, locals: locals %>
+      </div>
+    </nav>
   </div>
 </div>

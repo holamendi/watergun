@@ -1,0 +1,5 @@
+<nav class="tab-bar" aria-label="Main">
+  <%= tab_bar_item "Projects", root_path, icon: :app, current: controller_name == "homes" || (@project.present? && controller_name != "operations") %>
+  <%= tab_bar_item "Activity", operations_path, icon: :activity, current: controller_name == "operations" %>
+  <%= tab_bar_item "Settings", account_path, icon: :settings, current: controller_path == "accounts/settings" %>
+</nav>

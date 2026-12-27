@@ -1,0 +1,10 @@
+<%# locals: (app:, active_tab: nil) -%>
+<%= turbo_stream_from app %>
+<% @title ||= app.name %>
+
+<%= render "projects/apps/header", app: app %>
+<%= tab_nav([
+    ["Overview", project_app_path(app.project, app), active_tab == :overview],
+    ["Logs", project_app_log_streams_path(app.project, app), active_tab == :logs, {data: {turbo_prefetch: false}}],
+    ["Settings", project_app_settings_path(app.project, app), active_tab == :settings]
+  ], label: "App") %>

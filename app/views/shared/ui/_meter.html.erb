@@ -1,0 +1,6 @@
+<%# locals: (label:, percent:, detail: nil) -%>
+<div class="meter" data-ui-component="meter" title="<%= detail %>">
+  <span><%= label %></span>
+  <progress class="meter-bar" max="100" value="<%= percent.to_f.round(1) %>" aria-label="<%= label %>"></progress>
+  <span class="meter-value"><% if percent %><%= percent.round %>%<% else %><span aria-hidden="true">–</span><span class="sr-only">No data</span><% end %></span>
+</div>

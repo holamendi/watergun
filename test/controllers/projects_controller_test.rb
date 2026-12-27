@@ -9,36 +9,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     sign_in users(:bobby)
   end
 
-  describe "#index" do
-    test "shows projects for the current server only" do
-      post select_server_path(servers(:amd))
-
-      get projects_path
-
-      assert_response :success
-      assert_select "a", text: /Default Project/
-      assert_select "a", text: /Arm Project/, count: 0
-    end
-
-    test "switching server shows that server's projects" do
-      post select_server_path(servers(:arm))
-
-      get projects_path
-
-      assert_response :success
-      assert_select "a", text: /Arm Project/
-      assert_select "a", text: /Default Project/, count: 0
-    end
-
-    test "renders ui page header and modal trigger" do
-      get projects_path
-
-      assert_response :success
-      assert_select "[data-ui-component='page-header']"
-      assert_select "button[data-ui-component='modal-trigger']", text: "New Project"
-    end
-  end
-
   describe "#show" do
     test "renders the project name" do
       get project_path(@project)
@@ -59,7 +29,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       get project_path(@project)
 
       assert_response :success
-      assert_select "a[href='#{project_app_deployments_path(@project, app)}']", text: /#{app.name}/
+      assert_select "a[href='#{project_app_path(@project, app)}']", text: /#{app.name}/
     end
 
     test "lists services with links" do
@@ -70,18 +40,34 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href='#{project_service_path(@project, service)}']", text: /#{service.name}/
     end
 
-    test "shows add app action" do
+    test "leads to everything that can be added" do
       get project_path(@project)
 
       assert_response :success
-      assert_select "a[href='#{new_project_app_path(@project)}']"
+      assert_select "a[href='#{new_project_addition_path(@project)}']", text: "Add to project"
     end
 
-    test "shows add service action" do
+    test "maps which address leads to which app and what the app uses" do
+      app = apps(:smol_roda)
+      app.domains.create!(hostname: "shop.example.com", is_default: true)
+      ServiceLink::CreateServiceLink.new(service: services(:redis), app:).save!
+
       get project_path(@project)
 
-      assert_response :success
-      assert_select "a[href='#{new_project_service_path(@project)}']"
+      assert_select ".map a[data-map-target='address'][data-app='#{app.id}'][href='http://shop.example.com']"
+      assert_select ".map a[data-map-target='app'][data-app='#{app.id}'][data-services='#{services(:redis).id}']", text: /Uses Redis Database/
+      assert_select ".map a[data-map-target='service'][data-service='#{services(:redis).id}']"
+    end
+
+    test "tells what changed in this project only" do
+      Operations::Apps::Restart.create!(server: servers(:amd), target: apps(:smol_roda)).update!(status: :success, finished_at: Time.current)
+      other = Project.create!(name: "Other", server: servers(:amd))
+
+      get project_path(@project)
+      assert_select ".feed-item", text: /Smol Roda was restarted/
+
+      get project_path(other)
+      assert_select ".feed-item", count: 0
     end
 
     test "renders ui page header shell" do
@@ -91,13 +77,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       assert_select "[data-ui-component='page-header']"
     end
 
-    test "renders empty states with shared component for empty project" do
+    test "an empty project starts with adding something" do
       empty_project = @account.projects.create!(name: "Empty Project", server: @server)
 
       get project_path(empty_project)
 
       assert_response :success
-      assert_select "[data-ui-component='empty-state']", count: 2
+      assert_select "[data-ui-component='empty-state'] a[href='#{new_project_addition_path(empty_project)}']"
     end
   end
 

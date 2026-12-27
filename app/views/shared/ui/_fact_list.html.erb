@@ -1,0 +1,9 @@
+<%# locals: (facts:) -%>
+<dl class="facts" data-ui-component="fact-list">
+  <% facts.each do |label, value| %>
+    <div>
+      <dt><%= label %></dt>
+      <dd><%= value %></dd>
+    </div>
+  <% end %>
+</dl>

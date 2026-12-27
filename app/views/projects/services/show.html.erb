@@ -1,74 +1,43 @@
-<%= render "projects/services/header", service: @service, active_tab: :overview %>
+<%= render "projects/services/masthead", service: @service, active_tab: :overview %>
 
-<div class="page-shell py-6">
-  <%= page_header(
-      title: @service.name,
-      subtitle: "#{@service.service_type.to_s.titleize} service"
-    ) %>
-
-  <% container = @service.containers.find(&:running?) %>
-  <div class="service-info-grid">
-    <div class="service-info-card">
-      <div class="service-info-label">Status</div>
-      <div>
-        <% if container %>
-          <%= status_badge(:running) %>
+<div class="page-body">
+  <section>
+    <%= section_header("Used by", ruled: true) do %>
+      <% if @other_apps.any? && @service.active? %>
+        <%= row_actions(id: "connect_app", label: "Connect an app", trigger: safe_join([icon(:plus), "Connect an app"])) do %>
+          <% @other_apps.each do |app| %>
+            <%= menu_item app.name, href: project_service_links_path(@project, service_id: @service, app_id: app), method: :post,
+                data: {turbo_confirm: "Connect #{@service.name} to #{app.name}? #{app.name} restarts."} %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% @links.each do |link| %>
+      <div class="row row-compact">
+        <%= status_icon(link.app.health) %>
+        <p class="row-main">
+          <%= link_to link.app.name, project_app_path(@project, link.app), class: "font-medium hover:underline" %>
+          <span class="text-text-secondary">reads it from <span class="font-mono text-xs"><%= link.env_variable.name %></span></span>
+        </p>
+        <% if link.active? %>
+          <%= button "Disconnect", href: project_service_link_path(@project, link), method: :delete, variant: :ghost, size: :sm,
+              data: {turbo_confirm: "Disconnect #{@service.name} from #{link.app.name}? #{link.app.name} restarts without #{link.env_variable.name}."} %>
         <% else %>
-          <%= status_badge(@service.active? ? :unknown : @service.status) %>
+          <%= status_badge(link.status) %>
         <% end %>
       </div>
-    </div>
-    <div class="service-info-card">
-      <div class="service-info-label">Type</div>
-      <div class="service-info-value"><%= @service.service_type.to_s.titleize %></div>
-    </div>
-    <div class="service-info-card">
-      <div class="service-info-label">Version</div>
-      <div class="service-info-value mono"><%= @service.version.presence || "latest" %></div>
-    </div>
-    <div class="service-info-card">
-      <div class="service-info-label">Linked Apps</div>
-      <div class="service-info-value"><%= @linked_apps.size %></div>
-    </div>
-  </div>
+    <% end %>
+    <% if @links.empty? %>
+      <div class="pt-4"><%= empty_state(title: "No app uses this service") %></div>
+    <% end %>
+  </section>
 
   <% if @service.dsn.present? %>
-    <div class="section-label">Connection String</div>
-    <div class="dsn-box">
-      <span class="overflow-hidden text-ellipsis"><%= @service.dsn %></span>
-      <%= button nil,
-          variant: :secondary,
-          size: :xs,
-          type: :button,
-          data: {
-            controller: "clipboard",
-            clipboard_text: @service.dsn,
-            action: "clipboard#copy"
-          } do %>
-        <span data-clipboard-target="icon">Copy</span>
-      <% end %>
-    </div>
+    <section>
+      <%= section_header("Connect from elsewhere on this server") %>
+      <%= copy_field(label: "connection string", value: @service.dsn) %>
+    </section>
   <% end %>
 
-  <div class="flex items-center justify-between mb-3">
-    <div class="section-label mb-0">Linked Apps</div>
-  </div>
-
-  <% if @linked_apps.any? %>
-    <div class="linked-apps-list">
-      <% @linked_apps.each do |app| %>
-        <div class="linked-app-item">
-          <div>
-            <div class="linked-app-name"><%= app.name %></div>
-          </div>
-          <%= button "View",
-              href: project_app_deployments_path(@project, app),
-              variant: :ghost,
-              size: :xs %>
-        </div>
-      <% end %>
-    </div>
-  <% else %>
-    <%= empty_state(title: "No apps linked to this service.") %>
-  <% end %>
+  <%= render "metrics/charts", stats: stats_project_service_metrics_path(@project, @service), cpu: cpu_chart_project_service_metrics_path(@project, @service), memory: memory_chart_project_service_metrics_path(@project, @service) if @service.health == :running %>
 </div>

@@ -1,20 +1,19 @@
 class ProjectsController < ApplicationController
+  before_action :require_server, only: :create
   before_action :set_project, only: [:show, :edit, :update, :destroy]
-  def index
-    @projects = Current.server.projects.kept.includes(:apps, :services)
-    @project = Current.account.projects.new(server: Current.server)
-  end
 
   def show
-    @apps = @project.apps.kept.includes(:github_repo, :containers)
-    @services = @project.services.kept.includes(:linked_apps)
+    @apps = @project.apps.kept.includes(:project, :github_repo, :default_domain, :service_links).order(:name).to_a
+    App.preload_latest_deployments(@apps)
+    @services = @project.services.kept.includes(:containers).order(:name)
+    @operations = Operation.about(@project).noteworthy.recent(:created_at).limit(8).with_targets
   end
 
   def create
     @project = Current.account.projects.new(server: Current.server, **project_params)
 
     if @project.save
-      redirect_to @project, notice: "Project created."
+      redirect_to @project, notice: "Project created"
     else
       render turbo_stream: turbo_stream.replace(
         "project_form",
@@ -37,7 +36,7 @@ class ProjectsController < ApplicationController
 
   def destroy
     Project::DestroyProject.new(@project).destroy
-    redirect_to projects_path, notice: "Project destroyed"
+    redirect_to root_path, notice: "Project destroyed"
   end
 
   private

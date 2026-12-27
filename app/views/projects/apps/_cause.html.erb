@@ -1,0 +1,8 @@
+<%# locals: (app:) -%>
+<% deployment = app.latest_deployment if app.latest_deployment&.error? %>
+<div class="cause">
+  <span class="cause-text"><%= (deployment&.failure_cause || "The app has an error. Its logs may say why.").truncate(200) %></span>
+  <%= button "See why", variant: :secondary, size: :sm,
+      href: (deployment ? project_app_deployment_path(app.project, app, deployment) : project_app_log_streams_path(app.project, app)),
+      data: ({turbo_prefetch: false} unless deployment) || {} %>
+</div>

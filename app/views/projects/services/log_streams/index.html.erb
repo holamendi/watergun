@@ -1,14 +1,9 @@
-<%= turbo_stream_from @service %>
 <%= turbo_stream_from @log_stream %>
+<% @title = "#{@service.name} logs" %>
+<%= render "projects/services/masthead", service: @service, active_tab: :logs %>
 
-<%= render "projects/services/header", service: @service, active_tab: :logs %>
-
-<div class="page-shell">
-  <div class="py-4">
-    <div class="bg-base rounded border border-border overflow-hidden h-[calc(100vh-14rem)]">
-      <%= render "shared/log_streams/log_stream",
-          log_stream: @log_stream,
-          url: project_service_log_stream_path(@project, @service, @log_stream) %>
-    </div>
+<div class="page-body">
+  <div class="log-panel h-[calc(100dvh-14rem)] min-h-80">
+    <%= render "shared/log_streams/log_stream", log_stream: @log_stream, url: project_service_log_stream_path(@project, @service, @log_stream) %>
   </div>
 </div>

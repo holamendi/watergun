@@ -1,0 +1,9 @@
+<%# locals: (operations:) -%>
+<div class="feed">
+  <% operations_by_day(operations).each do |day, group| %>
+    <section class="feed-day">
+      <h3 class="feed-date"><%= day %></h3>
+      <div><%= render partial: "operations/operation", collection: group %></div>
+    </section>
+  <% end %>
+</div>

@@ -1,0 +1,20 @@
+<%# locals: (create_app:, url:) -%>
+<% if Current.account.github_installation.blank? %>
+  <%= empty_state(title: "Connect GitHub first", body: "Watergun builds apps from your GitHub repositories.", icon: :git) do %>
+    <%= button "Open settings", href: account_path, data: {turbo_frame: "_top"} %>
+  <% end %>
+<% else %>
+  <%= form_with model: create_app, scope: :create_app, url: url, method: :post, class: "flex flex-col gap-5" do |form| %>
+    <%= form_field(form, :repo, label: "Repository") do |field| %>
+      <%= form.text_field :repo, class: "input input-mono", placeholder: "owner/repo", autocomplete: "off", autocapitalize: "off", spellcheck: false, autofocus: true, **field %>
+    <% end %>
+    <%= form_field(form, :branch, label: "Branch") do |field| %>
+      <%= form.text_field :branch, class: "input input-mono", placeholder: "main", autocomplete: "off", autocapitalize: "off", spellcheck: false, **field %>
+    <% end %>
+    <%= check_field(form, :webhook_deploy, label: "Deploy on every push", hint: "Each push to the branch builds and releases the app.") %>
+    <div class="modal-footer">
+      <%= button "Cancel", href: project_path(create_app.project), variant: :secondary %>
+      <%= submit_button "Create app" %>
+    </div>
+  <% end %>
+<% end %>

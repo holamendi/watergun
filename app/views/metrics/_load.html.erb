@@ -1,0 +1,13 @@
+<%# locals: (load:) -%>
+<div class="load">
+  <div class="min-w-0">
+    <p class="text-xs text-text-secondary">CPU</p>
+    <p class="load-value"><%= load.running? ? "#{load.cpu.round}%" : "–" %></p>
+    <%= sparkline(load.cpu_by_hour, label: "CPU over 24 hours", wide: true) %>
+  </div>
+  <div class="min-w-0">
+    <p class="text-xs text-text-secondary">Memory</p>
+    <p class="load-value"><%= load.running? ? number_to_human_size(load.memory_bytes, precision: 3) : "–" %></p>
+    <%= sparkline(load.memory_by_hour, label: "Memory over 24 hours", max: load.memory_by_hour.max.to_f * 1.6, wide: true) %>
+  </div>
+</div>

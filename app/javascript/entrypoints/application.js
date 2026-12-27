@@ -17,6 +17,8 @@
 //
 import '@hotwired/turbo-rails'
 
+document.documentElement.classList.toggle('mac', /Mac|iPhone|iPad/.test(navigator.platform))
+
 Turbo.StreamActions.redirect = function () {
   const url = this.getAttribute('url') || '/'
   Turbo.visit(url)
@@ -26,6 +28,10 @@ Turbo.StreamActions.close_dialog = function () {
   const dialog = document.getElementById(this.getAttribute('target'))
   if (dialog) dialog.close()
 }
+
+document.addEventListener('turbo:before-morph-element', (event) => {
+  if (event.target.matches('#toasts, dialog[open], [popover]:popover-open')) event.preventDefault()
+})
 //
 // import ActiveStorage from '@rails/activestorage'
 // ActiveStorage.start()
@@ -50,5 +56,20 @@ application.register('dropdown', Dropdown)
 const controllers = import.meta.glob('~/controllers/*_controller.js', { eager: true })
 registerControllers(application, controllers)
 
-
+import Chartkick from "chartkick"
+import { Chart } from "chart.js"
 import "chartkick/chart.js"
+
+const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
+const themeCharts = () => {
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim()
+  Chart.defaults.color = token('text-secondary')
+  Chart.defaults.borderColor = token('border')
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif'
+  Chartkick.options = { colors: [token('accent'), token('success'), token('warning'), token('error'), token('text-secondary')], points: false }
+}
+themeCharts()
+darkMode.addEventListener('change', () => {
+  themeCharts()
+  Chartkick.eachChart((chart) => chart.redraw())
+})

@@ -1,8 +1,8 @@
 <%# locals: (storage_mount:, action:, label:, method:) -%>
 <%= modal(id: dom_id(storage_mount, "#{action}_modal"), title: label) do %>
-  <%= form_with url: project_app_storage_mount_path(storage_mount.app.project_id, storage_mount.app_id, storage_mount), method: method, class: "storage-dialog-form" do %>
-    <div class="storage-dialog-target"><%= storage_mount.container_path %></div>
+  <%= form_with url: project_app_storage_mount_path(storage_mount.app.project_id, storage_mount.app_id, storage_mount), method: method do %>
+    <code class="storage-dialog-target break-all text-xs text-text-secondary"><%= storage_mount.container_path %></code>
     <%= render "projects/apps/storage_mounts/restart_option", id: dom_id(storage_mount, "#{action}_restart") %>
-    <%= config_modal_footer submit: label %>
+    <%= modal_footer(submit: label) %>
   <% end %>
 <% end %>

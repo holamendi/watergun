@@ -1,0 +1,9 @@
+<%# locals: (stats:, cpu:, memory:) -%>
+<section id="load" class="flex flex-col gap-6">
+  <%= section_header("Load in the last hour") %>
+  <%= turbo_frame_tag :stats, src: stats, loading: :lazy %>
+  <div class="charts">
+    <%= turbo_frame_tag :cpu_chart, src: cpu, loading: :lazy %>
+    <%= turbo_frame_tag :memory_chart, src: memory, loading: :lazy %>
+  </div>
+</section>

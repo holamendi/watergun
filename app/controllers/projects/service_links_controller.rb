@@ -1,25 +1,16 @@
 class Projects::ServiceLinksController < Projects::BaseController
   def create
-    @service_link = @project.service_links.new(service_link_params)
-    if @service_link.save
-      redirect_to project_path(@project), notice: "Service link created successfully"
-    else
-      render :new, error: "Failed to create service link"
-    end
+    service = @project.services.kept.find(params[:service_id])
+    app = @project.apps.kept.find(params[:app_id])
+    ServiceLink::CreateServiceLink.new(service:, app:).save!
+
+    redirect_to project_service_path(@project, service), notice: "Connecting #{app.name}", status: :see_other
   end
 
   def destroy
-    @service_link = @project.service_links.find(params[:id])
-    if @service_link.destroy
-      redirect_to project_path(@project), notice: "Service link destroyed successfully"
-    else
-      redirect_to project_path(@project), error: "Failed to destroy service link"
-    end
-  end
+    service_link = ServiceLink.kept.where(service: @project.services.kept).find(params[:id])
+    ServiceLink::DestroyServiceLink.new(service_link).destroy
 
-  private
-
-  def service_link_params
-    params.require(:service_link).permit(:service_id)
+    redirect_to project_service_path(@project, service_link.service), notice: "Disconnecting #{service_link.app.name}", status: :see_other
   end
 end

@@ -1,34 +1,23 @@
-<% @title = "#{@app.name} · Settings" %>
+<% @title = "#{@app.name} settings" %>
 
 <%= render "layout", app: @app, active_section: :general do %>
-  <div class="settings-sections">
-    <div class="settings-section" id="general">
-      <h3 class="settings-section-title">App Name</h3>
-      <%= render "projects/apps/form", app: @app %>
-    </div>
+  <section class="settings-section">
+    <%= render "projects/apps/form", app: @app %>
+  </section>
 
-    <div class="settings-section" id="repository">
-      <h3 class="settings-section-title">Repository</h3>
-      <%= render "projects/apps/github_repos/form", github_repo: @app.github_repo || @app.build_github_repo %>
-    </div>
+  <section class="settings-section">
+    <%= section_header("Repository") %>
+    <%= render "projects/apps/github_repos/form", github_repo: @app.github_repo || @app.build_github_repo %>
+  </section>
 
-    <div class="settings-section" id="builder">
-      <h3 class="settings-section-title">Builder</h3>
-      <%= render "projects/apps/builders/form", app: @app %>
-    </div>
+  <section class="settings-section">
+    <%= render "projects/apps/builders/form", app: @app %>
+  </section>
 
-    <div class="settings-section settings-section-last" id="danger-zone">
-      <div class="section-label text-error">Danger Zone</div>
-      <%= danger_zone(
-          title: "Delete Application",
-          description: "Once you delete this application, there is no going back. This will permanently remove the app, its deployments, domains, and environment variables from the server."
-        ) do %>
-        <%= config_action "Delete Application",
-            href: project_app_path(@project, @app),
-            method: :delete,
-            variant: :danger,
-            data: { turbo_confirm: "Delete #{@app.name}? This cannot be undone." } %>
-      <% end %>
-    </div>
-  </div>
+  <section class="settings-section" id="danger-zone">
+    <%= danger_zone(title: "Delete app", description: "Removes the app with its deploys, domains and variables from the server.") do %>
+      <%= button "Delete app", href: project_app_path(@project, @app), method: :delete, variant: :danger,
+          data: {turbo_confirm: "Delete #{@app.name}? This cannot be undone."} %>
+    <% end %>
+  </section>
 <% end %>

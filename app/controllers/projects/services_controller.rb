@@ -2,7 +2,7 @@ class Projects::ServicesController < Projects::BaseController
   before_action :set_service, only: [:show, :edit, :update, :destroy]
 
   def new
-    @create_service = Service::CreateService.new(project: @project)
+    @create_service = Service::CreateService.new(project: @project, service_type: params[:service_type].presence_in(Service.service_types.keys))
   end
 
   def create
@@ -16,7 +16,9 @@ class Projects::ServicesController < Projects::BaseController
   end
 
   def show
-    @linked_apps = @service.linked_apps.kept
+    @links = @service.service_links.kept.joins(:app).merge(App.kept).includes(:app, :env_variable).order("apps.name")
+    App.preload_latest_deployments(@links.map(&:app))
+    @other_apps = @project.apps.kept.where.not(id: @service.service_links.select(:app_id)).order(:name)
   end
 
   def edit

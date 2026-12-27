@@ -5,9 +5,8 @@ module MetrizableController
     render partial: "metrics/stats", locals: {
       containers: running_containers,
       total_cpu_usage: running_containers.sum(:cpu_percentage).round(2),
-      memory_usage_percentage: running_containers.sum(:memory_percentage).round(2),
-      memory_usage_megabytes: IECByteSize.new(running_containers.sum(:memory_used_bytes)),
-      memory_usage_limit_megabytes: running_containers.any? ? IECByteSize.bytes(running_containers.last.memory_limit_bytes) : 0
+      memory_used_bytes: running_containers.sum(:memory_used_bytes),
+      memory_limit_bytes: running_containers.maximum(:memory_limit_bytes)
     }
   end
 
@@ -15,7 +14,7 @@ module MetrizableController
     data = containers.checked_within(from: 1.hour.ago).map do |container|
       {
         name: container.name,
-        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average(:cpu_percentage)
+        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average(:cpu_percentage).transform_values { it&.round(1) }
       }
     end
 
@@ -27,7 +26,7 @@ module MetrizableController
     data = containers.checked_within(from: 1.hour.ago).map do |container|
       {
         name: container.name,
-        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average("ROUND(memory_used_bytes / 1048576.0, 2)")
+        data: container.checks.where(timestamp: 1.hour.ago..).group_by_minute(:timestamp).average("memory_used_bytes / 1048576.0").transform_values { it&.round }
       }
     end
 

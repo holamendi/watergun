@@ -1,0 +1,13 @@
+<%# locals: (title:, count: nil, subtitle: nil, ruled: false, actions: nil) -%>
+<div class="<%= class_names("section-header", "section-header-ruled": ruled) %>" data-ui-component="section-header">
+  <div class="min-w-0">
+    <h2 class="section-title"><%= title %><% if count %> <span class="section-count"><%= count %></span><% end %></h2>
+    <% if subtitle.present? %>
+      <p class="section-subtitle"><%= subtitle %></p>
+    <% end %>
+  </div>
+
+  <% if actions.present? %>
+    <div class="actions"><%= actions %></div>
+  <% end %>
+</div>

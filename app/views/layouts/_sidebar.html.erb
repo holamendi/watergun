@@ -1,0 +1,39 @@
+<div class="sidebar">
+  <%= link_to root_path, class: "brand" do %>
+    <%= logo %> Watergun
+  <% end %>
+
+  <nav aria-label="Projects">
+    <div class="nav-heading">
+      <%= link_to "Projects", root_path, class: "hover:text-text-primary", aria: {current: ("page" if controller_name == "homes")} %>
+      <%= icon_button(label: "New project", icon: :plus, data: {controller: "dialog-trigger", action: "dialog-trigger#open", dialog_trigger_target_value: "new_project_modal"}) if Current.server %>
+    </div>
+    <% navigation_projects.each do |project| %>
+      <%= nav_item project.name, project_path(project), icon: status_icon(project.health, size: 16), current: @project == project && !@app && !@service && controller_name != "operations" %>
+      <% if @project == project && controller_name != "operations" %>
+        <div class="nav-tree">
+          <% project.kept_apps.each do |app| %>
+            <%= nav_item app.name, project_app_path(project, app), current: @app == app,
+                trailing: (status_icon(app.health, size: 14) unless app.health == :running) %>
+          <% end %>
+          <% project.kept_services.each do |service| %>
+            <%= nav_item service.name, project_service_path(project, service), current: @service == service, trailing: icon(:database, size: 14) %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <nav aria-label="Main">
+    <%= nav_item "Activity", operations_path, icon: :activity, current: controller_name == "operations" %>
+    <button type="button" class="nav-item" data-controller="dialog-trigger" data-action="dialog-trigger#open" data-dialog-trigger-target-value="search">
+      <%= icon(:search, size: 17) %>
+      <span class="nav-item-label">Search</span>
+      <kbd class="kbd not-mac">Ctrl K</kbd>
+      <kbd class="kbd only-mac">⌘K</kbd>
+    </button>
+    <%= nav_item "Settings", account_path, icon: :settings, current: controller_path == "accounts/settings" %>
+  </nav>
+
+  <%= render "layouts/server", id: "sidebar_servers", server: Current.server if Current.server %>
+</div>

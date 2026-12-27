@@ -1,10 +1,7 @@
-<%= turbo_stream_from Current.user, :toasts %>
+<%= turbo_stream_from Current.user, :toasts if Current.user %>
 
-<div id="toasts" aria-live="assertive" class="fixed inset-x-0 top-14 z-50 flex flex-col items-end px-4 py-4 space-y-3 pointer-events-none sm:px-6">
-  <div class="flex flex-col items-center w-full space-y-4 sm:items-end">
-    <% flash.each do |type, message| %>
-      <%= render "shared/toast", message:, type:, title: nil %>
-    <% end %>
-  </div>
+<div id="toasts" class="toasts" aria-live="polite">
+  <% flash.each do |type, message| %>
+    <%= render "shared/toast", message:, type: %>
+  <% end %>
 </div>
-

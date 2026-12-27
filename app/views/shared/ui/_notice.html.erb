@@ -1,0 +1,14 @@
+<%# locals: (title:, status:, meta: nil, body: nil, actions: nil) -%>
+<section class="notice" data-ui-component="notice">
+  <%= status_icon(status, label: nil) %>
+  <div class="notice-content">
+    <p><span class="font-semibold"><%= title %></span> <span class="text-text-secondary"><%= meta %></span></p>
+    <% if body.present? %>
+      <p class="notice-body"><%= body %></p>
+    <% end %>
+  </div>
+
+  <% if actions.present? %>
+    <div class="actions"><%= actions %></div>
+  <% end %>
+</section>
