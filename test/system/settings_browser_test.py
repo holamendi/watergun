@@ -1,4 +1,4 @@
-"""Real Rails rendered QA. See docs/design-system/migration-guide.md for invocation.
+"""Real Rails rendered QA. See DESIGN.md for invocation.
 Uses an isolated test DB/session prepared outside production; no passwords.
 """
 import argparse
