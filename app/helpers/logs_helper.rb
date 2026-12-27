@@ -1,16 +1,15 @@
 # credit: https://gist.github.com/pocha/5114797
 
 module LogsHelper
-  # Tokens rather than fixed colours, so build output stays readable in light and dark.
   ANSI_COLOR_CODE = {
-    0 => "var(--color-text-secondary)", # black
-    1 => "var(--color-error)", # red
-    2 => "var(--color-success)", # green
-    3 => "var(--color-warning)", # yellow
-    4 => "var(--color-accent)", # blue
-    5 => "var(--color-accent)", # magenta
-    6 => "var(--color-accent)", # cyan
-    7 => "var(--color-text-primary)" # white
+    0 => "var(--color-text-secondary)",
+    1 => "var(--color-error)",
+    2 => "var(--color-success)",
+    3 => "var(--color-warning)",
+    4 => "var(--color-accent)",
+    5 => "var(--color-accent)",
+    6 => "var(--color-accent)",
+    7 => "var(--color-text-primary)"
   }
 
   def ansi_to_html(data)

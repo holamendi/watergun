@@ -17,7 +17,6 @@
 //
 import '@hotwired/turbo-rails'
 
-// On the root element, because a live refresh redraws the body.
 document.documentElement.classList.toggle('mac', /Mac|iPhone|iPad/.test(navigator.platform))
 
 Turbo.StreamActions.redirect = function () {
@@ -30,7 +29,6 @@ Turbo.StreamActions.close_dialog = function () {
   if (dialog) dialog.close()
 }
 
-// A live refresh redraws the page. Leave alone what a person is in the middle of.
 document.addEventListener('turbo:before-morph-element', (event) => {
   if (event.target.matches('#toasts, dialog[open], [popover]:popover-open')) event.preventDefault()
 })
@@ -58,12 +56,10 @@ application.register('dropdown', Dropdown)
 const controllers = import.meta.glob('~/controllers/*_controller.js', { eager: true })
 registerControllers(application, controllers)
 
-
 import Chartkick from "chartkick"
 import { Chart } from "chart.js"
 import "chartkick/chart.js"
 
-// Charts take their colours from the same tokens as everything else.
 const darkMode = window.matchMedia('(prefers-color-scheme: dark)')
 const themeCharts = () => {
   const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim()

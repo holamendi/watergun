@@ -8,7 +8,6 @@ Rails.application.routes.draw do
   get "login", to: "sessions#new", as: :login
   delete "logout", to: "sessions#destroy", as: :logout
 
-  # Every UI component in every state. See docs/design-system/README.md.
   get "design-system", to: "design_systems#show", as: :design_system if Rails.env.local?
 
   resource :session, only: %i[new create destroy]
@@ -20,25 +19,22 @@ Rails.application.routes.draw do
   end
 
   concern :metrics do
-    resource :metrics, only: :show do
+    resource :metrics, only: [] do
       get :stats
       get :cpu_chart
       get :memory_chart
     end
   end
 
-  # Projects are the home page.
-  get "projects", to: redirect("/")
-
   resources :projects, except: %i[index new] do
     scope module: :projects do
       resource :addition, only: :new
       resources :repositories, only: :index
 
-      resources :apps do
+      resources :apps, except: %i[index edit] do
         scope module: :apps do
           resource :builder, only: %i[update]
-          resources :deployments, only: %i[index create show] do
+          resources :deployments, only: %i[create show] do
             get :logs, on: :member
           end
 

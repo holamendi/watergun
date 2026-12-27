@@ -44,7 +44,6 @@ class Deployment < ApplicationRecord
     Deployment::Log.new(operation&.log&.ssh_commands, complete:)
   end
 
-  # The line of the log that says why it failed, or what stopped it before there was one.
   def failure_cause
     return unless error?
 

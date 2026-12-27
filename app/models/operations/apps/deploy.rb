@@ -19,7 +19,6 @@ class Operations::Apps::Deploy < Operations::Action
     @deployment ||= Deployment.find(deployment_id)
   end
 
-  # Adds what is new since the last time to the page of the deploy.
   def on_logs_persisted(commands:)
     log = Deployment::Log.new(JSON.parse(commands.to_json), complete: false)
     @broadcast_lines ||= {}
@@ -122,7 +121,6 @@ class Operations::Apps::Deploy < Operations::Action
     )
   end
 
-  # The app's overview redraws itself when the app changes.
   def broadcast_deployment_update
     Turbo::StreamsChannel.broadcast_refresh_to(deployment)
   end

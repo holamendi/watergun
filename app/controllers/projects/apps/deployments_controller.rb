@@ -1,8 +1,4 @@
 class Projects::Apps::DeploymentsController < Projects::Apps::BaseController
-  def index
-    redirect_to project_app_path(@project, @app)
-  end
-
   def show
     @deployment = @app.deployments.kept.find(params[:id])
   end

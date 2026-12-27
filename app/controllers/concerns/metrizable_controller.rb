@@ -1,11 +1,6 @@
 module MetrizableController
   extend ActiveSupport::Concern
 
-  # The charts are part of the overview.
-  def show
-    redirect_to polymorphic_path([@project, containerizable], anchor: "load")
-  end
-
   def stats
     render partial: "metrics/stats", locals: {
       containers: running_containers,

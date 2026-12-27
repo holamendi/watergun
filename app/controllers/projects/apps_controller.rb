@@ -1,9 +1,5 @@
 class Projects::AppsController < Projects::BaseController
-  before_action :set_app, except: [:index, :new, :create]
-
-  def index
-    redirect_to @project
-  end
+  before_action :set_app, except: [:new, :create]
 
   def new
     @create_app = App::CreateApp.new(project: @project, repo: params[:repo], branch: params[:branch])
@@ -23,10 +19,6 @@ class Projects::AppsController < Projects::BaseController
     @deployments = @app.deployments.recent.limit(20)
     @live = @app.deployment
     @load = Container::Load.new(@app)
-  end
-
-  def edit
-    redirect_to project_app_settings_path(@project, @app)
   end
 
   def update

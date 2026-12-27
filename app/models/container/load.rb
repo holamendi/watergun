@@ -1,4 +1,3 @@
-# How hard the containers of an app or a service work: now, and by the hour for a day.
 class Container::Load
   WINDOW = 24.hours
 
@@ -32,9 +31,6 @@ class Container::Load
     @running ||= @containers.running.to_a
   end
 
-  # One collection run stamps every container with the same time, so dividing by the
-  # distinct times gives the average of the total, also when there are several
-  # containers or they were replaced that hour.
   def hours
     @hours ||= begin
       hour = Arel.sql("date_trunc('hour', container_checks.timestamp)")

@@ -21,7 +21,6 @@ class Operation < ApplicationRecord
   scope :queued_or_running, -> { where(status: %i[queued running]) }
   scope :failed, -> { where(status: %i[failure error]) }
 
-  # Reading an app's variables back follows every deploy. It is only news when it fails.
   scope :noteworthy, -> { where.not(slug: "apps.pull_env").or(failed) }
 
   scope :about, ->(project) {
@@ -35,7 +34,6 @@ class Operation < ApplicationRecord
     }.map { |target_type, target_id| where(target_type:, target_id:) }.reduce(:or)
   }
 
-  # Loads who did it and what it was about, with the app behind it, in a few queries.
   def self.with_targets
     preload(:user, :target).to_a.tap do |operations|
       targets = operations.filter_map(&:target)
@@ -51,9 +49,7 @@ class Operation < ApplicationRecord
 
   delegate :persist_logs_interval, :on_failure, :on_logs_persisted, :perform, to: :action
 
-  # Activity is grouped by day and can be filtered, so the page redraws itself.
   after_commit -> { broadcast_refresh_later_to account, :operations }
-  # The final log is saved after the deploy itself has ended.
   after_commit -> { broadcast_refresh_later_to target }, if: -> { target.is_a?(Deployment) }
 
   def action_class
@@ -113,14 +109,12 @@ class Operation < ApplicationRecord
     self.class.create!(server:, target:, slug:, payload:, rerun_of: self).tap(&:run_later)
   end
 
-  # One line for a list; failure_message carries the whole report.
   def failure_reason
     return unless failure? || error?
 
     log&.failure_line || failure_message&.[](/^Message: (.+)$/, 1) || failure_message&.lines&.first&.strip
   end
 
-  # Such as "Update env" for apps.update_env.
   def title
     slug.to_s.split(".").last.to_s.humanize
   end

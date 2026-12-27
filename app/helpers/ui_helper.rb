@@ -1,18 +1,14 @@
-# Controls and shells. Icons live in IconHelper, states in StatusHelper,
-# meters and lines in MetricsHelper, and the app frame in NavigationHelper.
 module UiHelper
   UI_BUTTON_VARIANTS = {
     primary: "btn-primary",
     secondary: "btn-secondary",
     ghost: "btn-ghost",
-    danger: "btn-danger",
-    destructive: "btn-danger"
+    danger: "btn-danger"
   }.freeze
 
   UI_BUTTON_SIZES = {
     sm: "btn-sm",
-    md: nil,
-    default: nil
+    md: nil
   }.freeze
 
   UI_BADGE_COLORS = {
@@ -50,7 +46,6 @@ module UiHelper
     button(text, variant: variant, size: size, type: :submit, turbo_submits_with: turbo_submits_with, **options)
   end
 
-  # icon: takes a name from IconHelper::ICON_PATHS, or ready-made markup.
   def icon_button(label:, icon: nil, variant: :ghost, class: nil, data: {}, aria: {}, **options, &block)
     css_class = binding.local_variable_get(:class)
     glyph = block_given? ? capture(&block) : icon
@@ -68,21 +63,17 @@ module UiHelper
       class: class_names("back-link", css_class), data: normalize_ui_data(data, component: "back-link")
   end
 
-  # The top of every page: one h1, a line about it, and the actions for it.
-  # breadcrumbs: takes [[text, path]] for what the page belongs to.
   def page_header(title:, subtitle: nil, breadcrumbs: nil, leading: nil, actions: nil, &block)
     actions = capture(&block) if block_given?
 
     render "shared/ui/page_header", title: title, subtitle: subtitle, crumbs: breadcrumbs, leading: leading, actions: actions.presence
   end
 
-  # The heading over a list or a form inside a page. The level is h2 because the page header owns the h1.
   def section_header(title, count: nil, subtitle: nil, ruled: false, &block)
     render "shared/ui/section_header", title: title, count: count, subtitle: subtitle, ruled: ruled,
       actions: (capture(&block).presence if block_given?)
   end
 
-  # Something needs attention. actions: goes in the block.
   def notice(title:, status: :failed, meta: nil, body: nil, &block)
     render "shared/ui/notice", title: title, status: status, meta: meta, body: body,
       actions: (capture(&block).presence if block_given?)
@@ -100,7 +91,6 @@ module UiHelper
     render "shared/ui/danger_zone", title: title, description: description, actions: actions.presence
   end
 
-  # Label and value pairs. Pairs without a value are left out.
   def fact_list(facts)
     render "shared/ui/fact_list", facts: facts.compact_blank
   end
@@ -109,10 +99,6 @@ module UiHelper
     render "shared/ui/copy_field", label: label, value: value
   end
 
-  # A labelled control with its hint and errors. The block receives the attributes
-  # that tie them together, to pass on to the control:
-  #
-  #   form_field(form, :name, label: "App name") { |field| form.text_field :name, class: "input", **field }
   def form_field(form, attribute, label:, hint: nil, &block)
     errors = form.object ? form.object.errors.messages_for(attribute) : []
     id = form.field_id(attribute)
@@ -122,7 +108,6 @@ module UiHelper
     render "shared/ui/form_field", id: id, label: label, hint: hint, errors: errors.map { "#{label} #{it}" }, control: capture(field, &block)
   end
 
-  # A checkbox with its label and hint beside it, all one target.
   def check_field(form, attribute, label:, hint: nil)
     id = form.field_id(attribute)
 
@@ -157,7 +142,6 @@ module UiHelper
     render "shared/ui/modal_footer", submit: submit, variant: variant
   end
 
-  # A menu behind a "more" button, or behind trigger: when the row needs another opener.
   def row_actions(id:, label:, trigger: nil, &block)
     render "shared/ui/row_actions", id: id, label: label, trigger: trigger, &block
   end

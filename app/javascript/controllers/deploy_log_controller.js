@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A deploy's log is the page. While it runs, the page follows the newest line until
-// the person scrolls up. When it has failed, it opens at the line that says why.
 export default class extends Controller {
   static targets = ["steps", "cause", "copy", "status"]
   static values = { running: Boolean }
@@ -11,7 +9,6 @@ export default class extends Controller {
     this.observer = new MutationObserver(() => this.follow())
     if (this.hasStepsTarget) this.observer.observe(this.stepsTarget, { childList: true, subtree: true })
     addEventListener("scroll", this.scrolled, { passive: true })
-    // Turbo scrolls a new page to its top after it is drawn, so wait for that.
     addEventListener("turbo:load", this.open, { once: true })
   }
 
@@ -41,7 +38,6 @@ export default class extends Controller {
 
   showCause() {
     if (!this.hasCauseTarget) return
-    // Leave the page at its top when the line is already in sight there.
     if (this.causeTarget.getBoundingClientRect().bottom > innerHeight) this.causeTarget.scrollIntoView({ block: "center" })
   }
 

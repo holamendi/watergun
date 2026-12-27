@@ -1,4 +1,3 @@
-<%# The top of every app screen. The header part is replaced live, so it knows nothing about tabs. %>
 <%# locals: (app:, active_tab: nil) -%>
 <%= turbo_stream_from app %>
 <% @title ||= app.name %>

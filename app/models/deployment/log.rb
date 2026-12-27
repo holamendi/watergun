@@ -1,7 +1,3 @@
-# The output of a deploy as the steps a person would name, instead of one long text.
-#
-# Docker numbers its steps ("#8 [4/6] RUN bundle install") and may mix the output of
-# several; Dokku announces its own with an arrow ("-----> Checking the app").
 class Deployment::Log
   DOCKER_LINE = /\A#(?<number>\d+) (?<text>.*)/
   DOCKER_STEP = /\A\[(?:(?<stage>[\w.-]+) )?(?<position>\d+)\/(?<total>\d+)\] (?<instruction>.+)/
@@ -33,7 +29,6 @@ class Deployment::Log
     def cause = lines.find(&:cause)
   end
 
-  # complete: false leaves out a last line that is still being written.
   def initialize(ssh_commands, complete: true)
     @ssh_commands = Array(ssh_commands)
     @complete = complete
@@ -47,7 +42,6 @@ class Deployment::Log
     steps.find(&:failed?)
   end
 
-  # The line that says why it stopped.
   def cause
     failed_step&.cause&.text&.gsub(ANSI, "")&.sub(/\A#\d+ (?:[\d.]+ )?/, "")
   end
@@ -56,7 +50,6 @@ class Deployment::Log
     steps.first&.started_at
   end
 
-  # How many steps of the image were never reached, if it said how many there are.
   def steps_not_reached
     return 0 unless @docker_position && failed_step
 
@@ -71,7 +64,6 @@ class Deployment::Log
 
   def parse_command(command, last:)
     @docker_steps = {}
-    # Dokku announces every move of a fetch. To a person that is one step.
     @single_step = command["cmd"].to_s.include?("git:sync")
     steps = [Step.new(name: command_name(command["cmd"]), started_at: time(command["started_at"]))]
 
@@ -99,7 +91,6 @@ class Deployment::Log
   def docker_step(steps, docker, at)
     step = @docker_steps[docker[:number]] ||= begin
       name = docker_name(docker[:text])
-      # Loading the Dockerfile, its context and its credentials are one step to a person.
       (steps.last.name == name) ? steps.last : start(steps, name, at)
     end
 
@@ -142,7 +133,6 @@ class Deployment::Log
     step.status = :error
     return if step.lines.empty?
 
-    # Docker sums the failure up in its own words, so look at what the app said before that.
     said = step.lines.take_while { |line| !line.text.match?(/\A#\d+ ERROR/) }.presence || step.lines
     index = said.rindex { |line| line.text.match?(FAILURE) } || said.size - 1
     step.lines[index] = step.lines[index].with(cause: true)
@@ -157,7 +147,6 @@ class Deployment::Log
     end
   end
 
-  # Output arrives in chunks that end anywhere. A line belongs to the chunk it starts in.
   def lines_of(command, last:)
     lines = []
     open = false
@@ -171,7 +160,6 @@ class Deployment::Log
     end
 
     lines.pop if open && last && !@complete
-    # A carriage return redraws the line, as progress bars do. Keep what was left standing.
     lines.map { |at, text| [at, text.chomp.split("\r").last.to_s] }.reject { |_, text| text.gsub(ANSI, "").blank? }
   end
 

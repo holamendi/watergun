@@ -1,4 +1,3 @@
-<%# How a project hangs together: addresses lead to apps, and apps use services. %>
 <%# locals: (project:, apps:, services:) -%>
 <div class="map" data-controller="map" data-action="resize@window->map#draw turbo:morph@document->map#draw pointerover->map#highlight pointerout->map#clear focusin->map#highlight focusout->map#clear">
   <svg class="map-lines" aria-hidden="true" data-map-target="lines"></svg>

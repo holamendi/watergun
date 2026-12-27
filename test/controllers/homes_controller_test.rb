@@ -79,12 +79,6 @@ class HomesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the old list of projects leads home" do
-    get "/projects"
-
-    assert_redirected_to root_path
-  end
-
   test "requires signing in" do
     delete session_path
     get root_path

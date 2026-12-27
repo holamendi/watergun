@@ -1,4 +1,3 @@
-# The repositories Watergun may deploy, fetched from GitHub after the page is up.
 class Projects::RepositoriesController < Projects::BaseController
   LIMIT = 7
 

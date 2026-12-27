@@ -1,4 +1,3 @@
-<%# from: leaves out the lines that are already on the page. %>
 <%# locals: (deployment:, step:, started_at:, from: 0) -%>
 <% step.lines.each_with_index.drop(from).each do |line, index| %>
 <div class="<%= class_names("deploy-line", "deploy-line-cause": line.cause) %>" id="<%= dom_id(deployment, "step_#{step.index}_line_#{index}") %>"<%= " data-deploy-log-target=cause" if line.cause %>><time><%= log_offset(line.time, started_at) %></time><div><%= ansi_to_html(line.text) %></div></div>

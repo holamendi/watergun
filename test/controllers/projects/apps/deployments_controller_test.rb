@@ -12,14 +12,6 @@ class Projects::Apps::DeploymentsControllerTest < ActionDispatch::IntegrationTes
     sign_in @user
   end
 
-  describe "#index" do
-    test "leads to the app, which lists its versions" do
-      get project_app_deployments_path(@project, @app)
-
-      assert_redirected_to project_app_path(@project, @app)
-    end
-  end
-
   describe "#show" do
     test "shows the log by step and marks the line that explains the failure" do
       deployment = deployments(:success_deployment)

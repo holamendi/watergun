@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Draws the lines between the addresses, apps and services of a project, and
-// lights up what belongs together. Columns under each other get no lines.
 export default class extends Controller {
   static targets = ["lines", "address", "app", "service"]
 
@@ -39,7 +37,6 @@ export default class extends Controller {
       if (address) connect(box(address), start, [this.key(app)])
       const used = (app.dataset.services || "").split(" ").filter((id) => services.has(id))
       used.forEach((id, index) => {
-        // Spread the ends, so that several lines from one app stay apart.
         const y = start.y + (index - (used.length - 1) / 2) * Math.min(9, 36 / used.length)
         connect({ ...start, y }, box(services.get(id)), [this.key(app), `service-${id}`])
       })

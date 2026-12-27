@@ -1,5 +1,4 @@
 module DeploymentsHelper
-  # "Failed 3 h ago after 1 min 48 s"
   def deployment_outcome(deployment)
     took = short_duration(deployment.duration) if deployment.duration
 
@@ -14,7 +13,6 @@ module DeploymentsHelper
     end
   end
 
-  # "9a38b74 by priya", with the commit linked when we know where it lives.
   def deployment_commit(deployment)
     sha = if deployment.commit_html_url.present?
       link_to(deployment.short_sha, deployment.commit_html_url, target: "_blank", rel: "noopener", class: "font-mono text-xs hover:underline")
@@ -25,7 +23,6 @@ module DeploymentsHelper
     safe_join([sha, (" by #{deployment.author_login}" if deployment.author_login.present?)].compact)
   end
 
-  # How far into the deploy something happened, as 01:48.
   def log_offset(time, started_at)
     return unless time && started_at
 

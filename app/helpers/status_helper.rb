@@ -1,6 +1,3 @@
-# One vocabulary for the state of apps, services, deployments, operations and
-# settings. Every status in the app maps to one of four kinds, and each kind has
-# its own shape as well as its own colour.
 module StatusHelper
   STATUS_KINDS = {
     ok: %w[running active success completed synced],
@@ -19,7 +16,6 @@ module StatusHelper
     STATUS_KINDS.find { |_, statuses| statuses.include?(status.to_s) }&.first || :idle
   end
 
-  # label: nil hides the mark from assistive tech, for when text beside it says the same.
   def status_icon(status, size: 18, label: status.to_s.humanize)
     kind = status_kind(status)
     accessibility = label ? {role: "img", "aria-label": label} : {"aria-hidden": true}

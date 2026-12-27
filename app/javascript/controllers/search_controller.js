@@ -1,6 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Filters links that are already on the page, so there is nothing to wait for.
 export default class extends Controller {
   static targets = ["input", "result", "empty"]
 
@@ -16,7 +15,6 @@ export default class extends Controller {
     this.inputTarget.select()
   }
 
-  // A click on the backdrop lands on the dialog itself.
   dismiss(event) {
     if (event.target === this.element) this.element.close()
   }

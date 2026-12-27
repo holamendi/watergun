@@ -44,8 +44,6 @@ class App < ApplicationRecord
 
   delegate :github_installation, to: :account
 
-  # Loads the newest deployment of every app with one query. `includes` would
-  # load each app's whole history to keep one row of it.
   def self.preload_latest_deployments(apps)
     newest = Deployment.where(app_id: apps.map(&:id)).group(:app_id).select("MAX(id)")
     deployments = Deployment.where(id: newest).index_by(&:app_id)
@@ -53,9 +51,6 @@ class App < ApplicationRecord
     apps.each { |app| app.association(:latest_deployment).target = deployments[app.id] }
   end
 
-  # What a person wants to know first: did the last deploy fail, is something
-  # moving, is it up? A failed deploy leaves the previous version running, so the
-  # status column alone says "active" and hides it.
   def health
     return :deploying if temporary_status? || latest_deployment&.in_progress?
     return :failed if error? || latest_deployment&.error?

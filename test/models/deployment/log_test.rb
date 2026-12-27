@@ -88,7 +88,7 @@ class Deployment::LogTest < ActiveSupport::TestCase
     assert_equal "Half a l", Deployment::Log.new([running]).steps.first.lines.last.text
   end
 
-  test "works with the logs of older deploys, which may lack times" do
+  test "works without times" do
     log = Deployment::Log.new([{"cmd" => "dokku ps:rebuild shop", "exit_code" => 1, "output" => [{"data" => "failed\n"}]}])
 
     assert_equal "failed", log.cause
@@ -97,7 +97,6 @@ class Deployment::LogTest < ActiveSupport::TestCase
 
   private
 
-  # Each line starts with the second it was written at.
   def build_log(output, exit_code: 0)
     Deployment::Log.new([command("dokku ps:rebuild shop", output, exit_code:)])
   end

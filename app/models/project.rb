@@ -10,7 +10,6 @@ class Project < ApplicationRecord
 
   validates :name, presence: true, uniqueness: {scope: :account_id, conditions: -> { undiscarded }}
 
-  # Projects of a server with everything the sidebar and search show.
   def self.for_navigation(server)
     server.projects.kept.includes(:services, apps: [:github_repo, :default_domain]).order(:name).to_a.tap do |projects|
       App.preload_latest_deployments(projects.flat_map(&:kept_apps))
@@ -25,7 +24,6 @@ class Project < ApplicationRecord
     services.select(&:kept?).sort_by { it.name.downcase }
   end
 
-  # What needs a person first, then by name.
   def apps_by_urgency
     kept_apps.sort_by.with_index { |app, index| [App::HEALTH_ORDER.index(app.health), index] }
   end

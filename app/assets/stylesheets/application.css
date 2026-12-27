@@ -6,27 +6,21 @@
 @source "../../../app/javascript/**/*.js";
 @source "../../../app/components/**/*";
 
-/* Foundations. Every colour has a light and a dark value; the device decides.
-   Colour is for status and the one accent, never for decoration. */
 @theme {
-  /* Surfaces: the ground, the panel on it, and quiet fills inside the panel */
   --color-base: #f6f6f7;
   --color-surface: #ffffff;
   --color-elevated: #eeeef1;
   --color-border: #e4e4e8;
-  --color-border-strong: #8b8d96; /* control edges, 3:1 on the panel */
+  --color-border-strong: #8b8d96;
 
-  /* Text */
   --color-text-primary: #1a1b1e;
   --color-text-secondary: #5f616a;
   --color-text-muted: #5f616a;
 
-  /* Accent */
   --color-accent: #0a6a91;
   --color-accent-hover: #085877;
   --color-on-accent: #ffffff;
 
-  /* Status */
   --color-success: #1b7446;
   --color-success-soft: #e7f3ec;
   --color-warning: #8a5400;
@@ -34,7 +28,6 @@
   --color-error: #bd241c;
   --color-error-soft: #fcebea;
 
-  /* Type */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --text-xxs: 0.75rem;
@@ -48,7 +41,6 @@
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.75rem;
 
-  /* Shape: controls, cards, panels, dialogs */
   --radius-DEFAULT: 6px;
   --radius-md: 6px;
   --radius-lg: 10px;
@@ -57,7 +49,6 @@
 
   --shadow-overlay: 0 12px 40px rgb(20 22 30 / 0.22);
 
-  /* Control heights: the phone value takes over below 640px */
   --spacing-control: 36px;
   --spacing-control-touch: 44px;
 }
@@ -126,7 +117,6 @@
 }
 
 @layer components {
-  /* ---------- App frame ---------- */
   .shell { @apply flex min-h-dvh; }
 
   .sidebar {
@@ -176,7 +166,6 @@
     }
   }
 
-  /* ---------- Page ---------- */
   .page-header, .page-body, .projects { @apply w-full max-w-300; }
   .page-header { @apply flex flex-wrap items-start gap-x-5 gap-y-4 px-9 pt-6.5 pb-6; }
   .page-header-title { @apply min-w-0 flex-1; flex-basis: 16rem; }
@@ -228,7 +217,6 @@
     .side-nav-item { @apply flex h-11 items-center; }
   }
 
-  /* ---------- Buttons ---------- */
   .btn {
     @apply inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
     height: var(--spacing-control);
@@ -245,7 +233,6 @@
     .btn-icon { width: var(--spacing-control-touch); }
   }
 
-  /* ---------- Icons and status ---------- */
   .icon { @apply shrink-0; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 
   .status-icon { @apply shrink-0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -266,7 +253,6 @@
   .badge-warning { @apply bg-warning-soft text-warning; }
   .badge-error { @apply bg-error-soft text-error; }
 
-  /* ---------- Rows ---------- */
   .row {
     @apply flex items-center gap-4 border-b border-border py-2;
     min-height: 58px;
@@ -293,7 +279,6 @@
     .variable-name { @apply w-auto; }
   }
 
-  /* ---------- Measures ---------- */
   .meter { @apply grid items-center gap-2; grid-template-columns: 3.25rem minmax(0, 1fr) 2rem; }
   .meter-value { @apply text-right tabular-nums; }
   .meter-bar { @apply block w-full appearance-none overflow-hidden rounded-full border-0 bg-elevated; height: 3px; }
@@ -311,7 +296,6 @@
   .facts dt { @apply mb-0.5 text-xs text-text-secondary; }
   .facts dd { @apply font-medium; overflow-wrap: anywhere; }
 
-  /* ---------- Cards ---------- */
   .card { @apply rounded-lg border border-border bg-surface px-5 py-4.5; }
 
   .notice { @apply flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-xl border border-border px-5 py-3.5; }
@@ -336,7 +320,6 @@
   .log-command { @apply mb-1 font-medium text-accent; overflow-wrap: anywhere; }
   .log-placeholder { @apply flex flex-col items-center justify-center gap-2 py-12 font-sans text-sm text-text-secondary; }
 
-  /* ---------- Projects ---------- */
   .projects { @apply px-9 pb-10; }
   .project { @apply grid gap-x-10 gap-y-3 border-t border-border py-6.5; grid-template-columns: 16.5rem minmax(0, 1fr); }
   .project-about { @apply min-w-0; }
@@ -390,7 +373,6 @@
   .feed-time { @apply shrink-0 text-xs text-text-secondary; }
   @container (width < 44rem) { .feed-day { grid-template-columns: minmax(0, 1fr); } }
 
-  /* ---------- An app and its versions ---------- */
   .live { @apply grid rounded-xl border border-border; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .live-version { @apply min-w-0 px-6 py-5.5; }
   .live-name { @apply mt-1.5 mb-1 font-semibold; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
@@ -422,7 +404,6 @@
     .version { @apply gap-x-2.5; grid-template-columns: 1.25rem minmax(0, 1fr) auto auto; }
   }
 
-  /* ---------- A deploy: the log is the page ---------- */
   .deploy { --deploy-header: 4.25rem; }
   .deploy-header { @apply sticky top-0 z-10 flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-t-xl border-b border-border bg-surface px-6 py-3; min-height: var(--deploy-header); }
   .deploy-title { @apply min-w-0 flex-1; flex-basis: 15rem; }
@@ -456,7 +437,6 @@
     .deploy-end { @apply px-4; }
   }
 
-  /* ---------- Forms ---------- */
   .field { @apply flex min-w-0 flex-col; }
   .field-label { @apply mb-1.5 font-medium; }
   .field-hint { @apply mt-1.5 block text-xs text-text-secondary; }
@@ -489,7 +469,6 @@
     .check-field { @apply min-h-11 items-center; }
   }
 
-  /* ---------- Dialogs and menus ---------- */
   .modal {
     @apply m-auto w-full max-w-125 border border-border bg-surface px-7 py-6 text-text-primary;
     border-radius: var(--radius-2xl);
@@ -541,6 +520,5 @@
     .page-link { @apply h-11 min-w-10; }
   }
 
-  /* ---------- Signed out ---------- */
   .gate { @apply mx-auto flex min-h-dvh w-full max-w-90 flex-col justify-center gap-7 px-5 py-10; }
 }

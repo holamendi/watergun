@@ -1,5 +1,4 @@
 module OperationsHelper
-  # What an operation did to its target, once it is done.
   OPERATION_OUTCOMES = {
     "apps.create" => "was created", "apps.destroy" => "was deleted", "apps.restart" => "was restarted",
     "apps.update_env" => "got new variables", "apps.pull_env" => "had its variables read from the server",
@@ -9,7 +8,6 @@ module OperationsHelper
     "services.link" => "were connected", "services.unlink" => "were disconnected", "projects.destroy" => "was deleted"
   }.freeze
 
-  # One sentence for the feed: "Fix rounding went live on web-shop".
   def operation_sentence(operation)
     return deployment_sentence(operation) if operation.target.is_a?(Deployment)
 
@@ -33,7 +31,6 @@ module OperationsHelper
     project_app_deployment_path(deployment.app.project, deployment.app, deployment)
   end
 
-  # [["Today", [...]], ["Yesterday", [...]], ["21 December", [...]]]
   def operations_by_day(operations)
     operations.group_by { it.created_at.to_date }.map do |date, group|
       label = if date.today? then "Today"
@@ -44,7 +41,6 @@ module OperationsHelper
     end
   end
 
-  # An operation that is "running" is still under way, unlike a running app.
   def operation_status(operation)
     operation.running? ? :in_progress : operation.status
   end

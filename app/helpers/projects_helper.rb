@@ -1,5 +1,4 @@
 module ProjectsHelper
-  # The state of a project in a few words: "admin failed to deploy".
   def project_state(project)
     failing = project.failing_apps
     deploying = project.kept_apps.count { it.health == :deploying }
@@ -13,7 +12,6 @@ module ProjectsHelper
     end
   end
 
-  # When the newest version of an app arrived, or what is happening to it.
   def app_moment(app)
     if app.health == :deploying
       (app.temporary_status? ? app.status : "deploying").humanize

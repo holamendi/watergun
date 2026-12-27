@@ -59,12 +59,6 @@ class UiHelperTest < ActionView::TestCase
     assert_match(/spinner/, button)
   end
 
-  test "submit_button supports destructive alias" do
-    button = submit_button("Delete", variant: :destructive)
-
-    assert_match(/btn-danger/, button)
-  end
-
   test "icon_button renders aria label and square sizing" do
     button = icon_button(label: "Edit", icon: "\u270e")
 

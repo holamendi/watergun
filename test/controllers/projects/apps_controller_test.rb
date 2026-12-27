@@ -10,14 +10,6 @@ class Projects::AppsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  describe "#index" do
-    test "leads to the project, which lists its apps" do
-      get project_apps_path(@project)
-
-      assert_redirected_to project_path(@project)
-    end
-  end
-
   describe "#show" do
     test "shows the live version, and offers the older ones" do
       old = @app.deployments.create!(sha: "0ld0ld0ld", repo: "a/b", status: :success, finished_at: 2.days.ago, commit_message: "First")
@@ -45,14 +37,6 @@ class Projects::AppsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "[data-ui-component='empty-state']", text: /No repository connected/
       assert_select "form[action='#{project_app_deployments_path(app.project, app)}']", count: 0
-    end
-  end
-
-  describe "#edit" do
-    test "redirects to settings" do
-      get edit_project_app_path(@project, @app)
-
-      assert_redirected_to project_app_settings_path(@project, @app)
     end
   end
 

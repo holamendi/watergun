@@ -11,7 +11,6 @@ class Service < ApplicationRecord
     "mysql" => "MySQL", "postgres" => "Postgres", "rabbitmq" => "RabbitMQ"
   }.freeze
 
-  # Everything that can be added, in the groups the add page shows.
   CATALOG = {
     "A database" => {
       "postgres" => ["PostgreSQL", "Relational"], "mysql" => ["MySQL", "Relational"], "mariadb" => ["MariaDB", "Relational"],
@@ -49,12 +48,10 @@ class Service < ApplicationRecord
     TYPE_NAMES.fetch(service_type.to_s) { service_type.to_s.titleize }
   end
 
-  # "Postgres 17"
   def type_with_version
     [type_name, version.presence].compact.join(" ")
   end
 
-  # What people know about it: an active service without containers may still be starting.
   def health
     return status.to_sym unless active?
 
